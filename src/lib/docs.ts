@@ -2,7 +2,9 @@
  * The product documentation at /docs: one guide per area of the app, each a list of sections.
  *
  * Guide text last rechecked against plutus-hr-system-frontend main at c398a577eafbdfcee079f0db6e3cc32f199d218c
- * (20 November 2026). Screenshots are in public/docs/screens; they are retained reference captures from
+ * (20 November 2026). The Accounting guide and the Payroll guide's payment outcomes were rechecked against
+ * plutus-hr-system-frontend main at 25669feb464560a8bfbdfee3b5c49584e109db7e and plutus-hr-system main at
+ * 7181e417ccddfd18548b7edf1a153121e47a2669 (3 December 2026). Screenshots are in public/docs/screens; they are retained reference captures from
  * local Cloud-app builds with fictional organisations and sample figures, not a claim that every screen
  * has been recaptured against that commit. Refresh screenshots whenever the corresponding app screen changes.
  * The control a step points at is outlined in gold.
@@ -183,9 +185,10 @@ export const DOC_GUIDES: DocGuide[] = [
   {
     slug: "accounting",
     title: "Accounting",
-    summary: "Accounts, invoices, bills, journals, bank reconciliation, statements and the lock date.",
+    summary:
+      "Accounts and categories, invoices and receipts, bills and payments, journals, bank and payroll reconciliation, statements and closing a period.",
     description:
-      "How to set up the chart of accounts, invoice customers, record vendor bills, post journals, reconcile the bank and close a period in Plutus.",
+      "How to set up the chart of accounts, categories and posting accounts, invoice customers and take part payments, record and pay vendor bills, post journals for approval, reconcile the bank and payroll payments, and close a period in Plutus.",
     sections: [
       {
         id: "chart-of-accounts",
@@ -204,24 +207,57 @@ export const DOC_GUIDES: DocGuide[] = [
         steps: [
           "Choose **New Account**.",
           "Choose its category. Plutus fills in the next free number in that range; change it to any free number in the range if you prefer.",
+          "To file it under another account, choose that account as its **Parent Account**. Only a header account of the same type can be a parent.",
+          "Leave **Posting account (can receive journal entries)** ticked for an account you post to. Untick it to make a header that groups other accounts: it shows as **Group** in the chart and never takes a posting.",
           "Enter a name and choose **Create Account**.",
         ],
-        note: "You can also add a sales account while writing an invoice, or a cost of sales or overhead account while recording a bill: choose **+ New Account** beside the account field.",
+        note: "Accounts under a header are indented beneath it. Choose an account's **active** or **inactive** badge to switch it; an inactive account refuses new postings. You can also add a sales account while writing an invoice, or a cost of sales or overhead account while recording a bill: choose **+ New Account** beside the account field.",
         shots: [shot("chart-of-accounts", "The Chart of Accounts", "Accounts by number, grouped into balance sheet and profit and loss ranges.")],
       },
       {
+        id: "categories",
+        title: "Income and expenditure categories",
+        where: ["Accounts", "Financial Information", "General Ledger", "Categories"],
+        roles: BOOKS,
+        intro:
+          "Categories describe what money comes in for and goes out on, in your own words, and tie each one to an account in the chart: an income category to a sales or other income account, an expenditure category to a cost of sales or overhead account.",
+        steps: [
+          "Choose **Expenditure** or **Income** above the **Category catalogue**.",
+          "Under **Create expenditure category** (or **Create income category**), enter a **Category code** such as OFFICE_SUPPLIES, a **Category name** and, if you like, a description.",
+          "Choose the **Mapped chart account**. Only active posting accounts of the matching type are offered. Then choose **Create category**.",
+          "Choose **Deactivate** on a category you no longer use, and **Reactivate** to bring it back.",
+        ],
+        note: "On a vendor bill, choosing an expenditure category fills in its expense account; on a customer invoice, an income category fills in its revenue account. Plutus refuses a bill or invoice whose account doesn't match its category's account.",
+      },
+      {
+        id: "posting-accounts",
+        title: "Choose the accounts Plutus posts to",
+        where: ["Accounts", "Financial Information", "Accounting Settings"],
+        roles: ["admin", "accountant"],
+        intro:
+          "Invoices and receipts, bills and payments, credit notes, payroll, statutory remittances, loans, expense claims, fixed assets, withholding tax and bank accounts post to standard accounts: the default cash account, accounts receivable and payable, input and output VAT, PAYE and the other payroll liabilities, and so on. **Posting account mappings** says which account in your chart plays each part.",
+        steps: [
+          "Find the role, for example **ACCOUNTS RECEIVABLE** or **VAT OUTPUT**. Beneath it are the type of account it needs and the account it uses now.",
+          "Pick another account from its list. Only active posting accounts of the right type are offered.",
+          "Choose **Save**.",
+        ],
+        note: "A change applies to postings from then on; journals already in the books keep the accounts they were posted to. Payroll Managers and Auditors can see the mappings, but only a Super Admin or an Accountant can change them.",
+      },
+      {
         id: "invoices",
-        title: "Invoice customers",
+        title: "Invoice customers and record receipts",
         where: ["Accounts", "Payables & Receivables", "Customers"],
         roles: BOOKS,
         steps: [
           "Add the customer first: **Customer List**, then **New Customer**, with their name, contact email and phone, Tax ID and address.",
-          "Choose **New Customer Invoice**. Pick the customer and enter the issue date, due date, revenue account, amount and a description. Leave the invoice number blank for the next one in sequence (INV-0001, INV-0002, …).",
+          "Choose **New Customer Invoice**. Pick the customer and enter the issue date, due date, revenue account, amount and a description. To classify the sale, pick an **Income category (optional)** and its revenue account is filled in for you. Leave the invoice number blank for the next one in sequence (INV-0001, INV-0002, …).",
           "Leave **Post to the books now** ticked to record the revenue and the amount receivable straight away. Untick it to keep a draft, and post it later with **Send**.",
-          "When the customer pays, choose **Mark Paid**.",
+          "When the customer pays, choose **Receipts & Balance**. Enter the amount received, which can be less than the balance due, choose the account it was paid into and choose **Record Receipt**. Record each further payment the same way.",
         ],
         points: [
-          "**Credit Note** reduces an issued invoice; **Void** cancels it.",
+          "Each receipt debits the cash or bank account and credits accounts receivable; revenue and VAT aren't posted again. The invoice stays **sent** while a balance is due, and shows **paid** once it's cleared.",
+          "**Receipts & Balance** lists every receipt with the invoice total, the amount received and the balance due. To undo a receipt, enter a **Reason for receipt reversal** and choose **Reverse** beside it: Plutus posts a reversing journal and the amount is due again.",
+          "**Void** cancels a draft. Once an invoice is in the books, reduce or cancel it with a **Credit Note**.",
           "**View & Print** shows the invoice with both parties' addresses and Tax IDs, ready to print. **PDF** downloads it and **Email** sends it.",
           "**Recurring** sets up invoices that repeat on a schedule.",
         ],
@@ -234,14 +270,34 @@ export const DOC_GUIDES: DocGuide[] = [
         roles: BOOKS,
         steps: [
           "Add the vendor first: **Vendor List**, then **New Vendor**, with their Tax ID and address.",
-          "Choose **New Vendor Bill**. Enter the vendor, bill number, bill date, due date, expense account (cost of sales or an overhead), amount and any VAT.",
+          "Choose **New Vendor Bill**. Enter the vendor, bill number, bill date, due date, expense account (cost of sales or an overhead), amount and any VAT. To classify the cost, pick an **Expenditure category (optional)** and its expense account is filled in for you.",
           "Choose the **WHT Category**: None, Goods or Services. Plutus works out the withholding tax.",
           "If the bill is for stock you have received, link it to the goods receipt.",
-          "Leave **Post to the books now** ticked to approve it straight away: the expense goes to the profit and loss account and the amount to Accounts Payable until it's paid. Untick it to leave the bill for someone else to **Approve**.",
-          "Choose **Mark Paid** when you pay it.",
+          "Leave **Post to the books now (approve)** ticked to approve it straight away: the expense goes to the profit and loss account and the amount to Accounts Payable until it's paid. Untick it to leave the bill for someone else to **Approve**.",
+          "To pay it, choose **Record Payment**. Enter the amount, which can be part of what's outstanding, choose the company bank account under **Pay from bank account** and choose **Record payment**. Pay the rest the same way later.",
+        ],
+        points: [
+          "Under each bill's net payable, Plutus shows how much has been paid and how much is still due. The bill shows **partially paid** until nothing is outstanding, then **paid**.",
+          "While a bill isn't fully paid, **Record Payment** also lists its payments. To undo one, enter a **Reason for reversal** and choose **Reverse payment** beside it: Plutus posts a reversing journal and the amount is outstanding again.",
+          "**Attachments** keeps the vendor's invoice, a receipt or other papers with the bill. Give each an **Attachment title** and upload a PDF, image or Word document of up to 10 MB; **Open file** opens a saved one.",
+          "**Void** cancels a draft bill. **Cancel & Reverse** cancels an approved bill, paid or not: Plutus reverses each of its payments first, then the approval journal. The original and reversing entries all stay in the books.",
         ],
         note: "Net payable is the amount plus VAT, less withholding tax. **View & Print** shows the bill ready to print, with whether it's in the books yet. Each bill keeps a **History** of what happened to it.",
         shots: [shot("bills", "The Vendors page listing bills", "VAT and withholding tax show under each bill's net payable.")],
+      },
+      {
+        id: "direct-expenditure",
+        title: "Record money already spent",
+        where: ["HR", "Requests & Time", "Expenses"],
+        roles: BOOKS,
+        intro:
+          "For a cost paid on the spot, with no vendor bill to approve, record a direct expenditure. Plutus posts it straight away: Dr the expense account, Cr cash or the company bank account it was paid from.",
+        steps: [
+          "Under **Record direct expenditure**, enter a **Category** (your own words, such as Office supplies), the **Payment date**, the **Expense account** and the **Amount**.",
+          "Under **Paid from**, choose **Cash** or **Company bank account**, and for a bank payment pick the account.",
+          "Fill in **Payee (optional)** and **Reference (optional)** if you have them, and the **Description**, then choose **Record and pay expenditure**.",
+        ],
+        note: "**Recent direct expenditures** lists what has been recorded. The posting is checked against the lock date like any other journal. Money an employee spent and wants back is an expense claim, not a direct expenditure.",
       },
       {
         id: "fixed-assets",
@@ -265,26 +321,79 @@ export const DOC_GUIDES: DocGuide[] = [
         title: "General ledger and journal entries",
         where: ["Accounts", "Financial Information", "General Ledger"],
         roles: BOOKS,
-        intro: "The trial balance lists every account with its debits, credits and balance. Payroll, invoices, bills and inventory post here on their own.",
+        intro:
+          "The trial balance lists every account with its debits, credits and balance. Payroll, invoices, bills, payments and inventory post here on their own. A journal you enter by hand needs someone else's approval before it reaches the books.",
         steps: [
-          "Choose **New Journal Entry** and enter a description.",
-          "Add a line for each account, with the side (debit or credit) and the amount.",
-          "Post it. Plutus refuses an entry until total debits equal total credits.",
+          "Choose **New Journal Entry**. Enter the **Journal date** and a description.",
+          "Add a line for each account, with the side (debit or credit) and the amount; **Add Line** adds another.",
+          "Choose **Post Entry** once total debits equal total credits. This submits the journal for approval: it waits under **Manual Journals Awaiting Approval** and nothing is in the books yet.",
+          "Another user chooses **Approve** or **Reject**. On the final approval, Plutus posts the journal on its journal date.",
+        ],
+        points: [
+          "Whoever submitted a journal can't approve or reject it. With no approval steps set up, any other Super Admin, Payroll Manager or Accountant can decide it; **Manual Journals** can be given steps of its own under **Company Info → Approval Workflows**.",
+          "The lock date is checked when the journal is approved, not when it's submitted. A header account or an inactive account can't take a line.",
+          "**Ledger Entries**, below the trial balance, lists every posting line. Search by description or account, or filter by department.",
         ],
         shots: [shot("general-ledger", "The General Ledger trial balance", "Every posting from payroll, WHT and manual journal entries.")],
+      },
+      {
+        id: "account-ledger",
+        title: "Drill into an account",
+        where: ["Accounts", "Financial Information", "General Ledger"],
+        roles: BOOKS,
+        steps: [
+          "In the trial balance, choose an account's name.",
+          "Its page shows the **Opening balance**, the **Closing balance** and, under **Transaction history**, each journal line: the date, the journal or source it came from, the description, the debit or credit, and the **Running balance** after it.",
+          "Choose **From** and **To** dates to look at one period; the opening balance is then everything before the From date. **Clear dates** goes back to the whole history.",
+        ],
+        note: "Lines are dated by their journal's own date and listed in date order. If more than 500 lines match, the first 500 are shown; narrow the dates to see the rest. **Back to General Ledger** returns to the trial balance.",
       },
       {
         id: "bank-reconciliation",
         title: "Reconcile the bank",
         where: ["Accounts", "Financial Information", "Bank Reconciliation"],
         roles: BOOKS,
+        intro:
+          "Reconcile each company bank account on the **By Bank Account** tab: bring in the statement, match its lines to the ledger, then complete and lock the statement period.",
         steps: [
-          "Choose **New Bank Account** and enter the bank name, account number, account name and the ledger account it maps to.",
-          "Choose **Add Statement Line** for each line on your bank statement: the date, description, money in or out, and amount.",
-          "Choose **Match** to pair a statement line with the ledger entry of the same amount.",
+          "Choose **New Bank Account** and enter the bank name, account number, account name and the ledger account it maps to. Choose the account to work on from the list.",
+          "Choose **Import Statement (CSV / Excel)** to load the bank's statement file, or **Add Statement Line** to key in one line: the date, description, money in or out, and amount.",
+          "Under **Statement Period Control**, enter the **Statement Start** and **Statement End** dates and the **Opening Balance** and **Closing Balance** from the statement, then choose **Create Statement Period**.",
+          "Beside each line under **Unmatched Statement Lines**, choose **Match One** and tick the ledger entries it covers, or **Split Match** when one bank line pays or receives two or more of them. Plutus allocates only when the ticked entries add up exactly to the statement amount.",
+          "For a bank charge or other item that isn't in the books yet, use **Audited Bank Adjustments**: the date, the **Signed Amount** (positive in, negative out), the **Offset Account Code** (for example bank_charges) and a reason, then **Post Adjustment**. Plutus posts the journal and matches it to the statement.",
+          "When nothing is left unmatched, choose **Complete & Lock**. Create the next statement period the same way.",
         ],
-        note: "The bank balance, ledger balance and difference update as you match. When every line is matched, both lists read “Nothing outstanding”.",
+        points: [
+          "A statement file is a UTF-8 CSV or an Excel workbook with a header row and up to 5,000 rows. It needs a date column (headed Date, Statement Date or Transaction Date), a description (Description, Details, Narration, Transaction Details or Particulars), and either an Amount column, with money out negative or in brackets, or separate Debit and Credit columns. Dates can read 2026-12-31, 31/12/2026 or 31-12-2026.",
+          "Importing skips any line already on the account with the same date, description and amount, and says how many it skipped.",
+          "A period completes only when every statement line in it is matched and the opening balance plus its lines equals the closing balance. Once completed it is locked: its lines can't be changed, and nothing can be imported or added in its dates.",
+          "To undo an adjustment while its period is open, choose **Reverse** beside it with a date and reason. Plutus posts a correcting journal; the original stays in the books.",
+          "**Export Reconciliation CSV** downloads the reconciliation. Salary payments are reconciled on the **Payroll** tab, below.",
+        ],
+        note: "The **Bank Balance**, **Ledger Balance** and **Difference** update as you match. When every line is matched, both lists read “Nothing outstanding”.",
         shots: [shot("bank-reconciliation", "The Bank Reconciliation page", "Unmatched statement lines on the left, unmatched ledger entries on the right.")],
+      },
+      {
+        id: "payroll-reconciliation",
+        title: "Reconcile payroll payments",
+        where: ["Accounts", "Financial Information", "Bank Reconciliation"],
+        roles: BOOKS,
+        intro:
+          "The **Payroll** tab ties the salary payments on a bank statement to the payslips of posted pay runs, so you can see who has been paid in full, who in part, and what is still unexplained. It records what the bank shows; it never sends money or changes a payslip.",
+        steps: [
+          "Import the statement on the **By Bank Account** tab first.",
+          "On the **Payroll** tab, choose the **Company bank account** and a **Locked payroll run**.",
+          "Under **Unclassified outgoing transactions**, choose **Mark as payroll** on each line that is a salary payment. Other payments stay in the ordinary bank reconciliation.",
+          "Under **Statement allocation summary**, allocate each payroll line: pick the **Employee / payslip**, enter the **Amount** and choose **Allocate**. One bulk transfer can be spread over many payslips, and a payslip paid in instalments can take several lines; an amount can't be more than is left on either.",
+          "Where the bank's description carries an employee's number or full name, **Suggested employee matches** lists the likely payslips, with the evidence and whether the amount matches exactly. Choose **Confirm suggestion** to allocate one; nothing is allocated until you do.",
+        ],
+        points: [
+          "**Payroll reconciliation exceptions** lists what needs a look: a payroll line with an unallocated balance, allocations that come to more than the line, and allocations to a pay run that has since been reversed. Its cards count total, open and resolved exceptions, the open exposure, partial settlements and unmatched lines. Filter by statement date, and choose **Export CSV** for a copy.",
+          "To close an exception, write what you found (at least 5 characters) and choose **Resolve exception**. The note goes into the audit trail; the bank line and its allocations stay as they are.",
+          "**Payroll reconciliation operations report** shows, for the dates you choose, each payroll line as fully settled, partially settled or unmatched, with the amounts allocated and outstanding, open exceptions and the statement periods covering those dates. **Export CSV** downloads it.",
+          "**Payroll reconciliation audit history** lists every classification, allocation, exception resolution and completed period on the account, with who did it.",
+          "A statement period that contains payroll lines can only be completed once each of them is fully allocated to payslips.",
+        ],
       },
       {
         id: "statements",
@@ -331,7 +440,11 @@ export const DOC_GUIDES: DocGuide[] = [
           "Choose **Save lock date**. Nothing can then be posted on or before it: no journals, bills, invoices, payroll or inventory documents.",
           "If you need to reopen a period, choose **Remove lock** and confirm. This removes the posting restriction, including for periods already reported, so use it only when authorised.",
         ],
-        note: "Only a Super Admin or an Accountant can change the lock date. On the same page, **Statutory remittances** decides whether marking a statutory liability as remitted also posts the payment.",
+        points: [
+          "Plutus Cloud also keeps accounting periods: twelve monthly periods per financial year, starting from the month the year begins. Nothing dated in a closed period can be posted, the same as a date under the lock, and reopening a period needs a reason of at least 5 characters, kept with who reopened it and when. Only a Super Admin or an Accountant can create, close or reopen periods, and each change is recorded in the **Audit Trail**. The app has no screen for periods yet, so close a period with the lock date.",
+          "Plutus Desktop doesn't have accounting periods yet; it uses the lock date alone.",
+        ],
+        note: "Only a Super Admin or an Accountant can change the lock date. On the same page, **Statutory remittances** decides whether marking a statutory liability as remitted also posts the payment, and **Posting account mappings** chooses the accounts postings go to.",
         shots: [shot("accounting-settings", "The Accounting Settings page", "The lock date, and whether statutory remittances post to the ledger.")],
       },
     ],
@@ -575,6 +688,20 @@ export const DOC_GUIDES: DocGuide[] = [
           "Choose **Post to Records**. This is the point where payslips are saved and payroll and employer costs are posted to the general ledger. Plutus then attempts to email payslips in the background; check each payslip's delivery status and use **Resend Payslip** if needed.",
           "Choose **Print** for the payroll register, and **Mark as Paid** only after net pay has gone out. This records payment in Plutus; it does not transfer money to employees.",
         ],
+      },
+      {
+        id: "payment-outcomes",
+        title: "Record who has been paid",
+        where: ["Accounts", "Payroll", "Payroll Runs"],
+        roles: BOOKS,
+        intro:
+          "A posted run has a **Payroll disbursement** panel that tracks each employee's net pay against what the bank confirms. It records outcomes only; it never sends money.",
+        steps: [
+          "Open the posted run. The panel counts **Employees**, **Settled**, **Failed** and **Awaiting outcome**, and lists each employee with their net pay.",
+          "Choose **Record outcome** beside an employee, add the bank's reference and a note if you have them, then choose **Settled** or **Failed**.",
+          "When a failed payment is sent again, choose **Record retry** and record how it went. To correct a settled one, choose **Add correction**.",
+        ],
+        note: "Each outcome is kept as a separate attempt, with the count and the date of the latest, so nothing recorded is overwritten. To tie the payments to the bank statement, use the **Payroll** tab of Bank Reconciliation, in the Accounting guide.",
       },
       {
         id: "payslips",
