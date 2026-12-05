@@ -19,7 +19,9 @@ Everything here runs against local services only. Never point it at production: 
    uv run python /path/to/this/folder/seed_kenya.py state.json   # Tax Settings and engine payslips
    ```
 
-4. **Screenshots.** `capture.js` needs the `playwright` package and its Chromium:
+   `seed.py` signs in as three users (an admin, an accountant and a payroll officer) so that maker-checker steps have a different person approving, and so the Segregation of Duties report has two findings where one person did both. It waits and retries when sign-in is rate limited (10 a minute) and when the API answers before the previous step is committed. Sign-up is limited to 5 an hour, held in the API's memory: restart the API before seeding a fresh database twice in an hour.
+
+4. **Screenshots.** `capture.js` needs the `playwright` package and its Chromium. It runs Chromium in British English so dates read dd/mm/yyyy. To retake only some screens, list them: `node capture.js state.json out/ dashboard,bills`.
 
    ```bash
    node capture.js state.json out/
@@ -28,4 +30,4 @@ Everything here runs against local services only. Never point it at production: 
 
 5. Run `npm test`. It checks every screenshot `src/lib/docs.ts` names exists, at the size it declares.
 
-The dates in the sample data are fixed (January to October 2026), but some screens show the day the data was posted, which is the day you run `seed.py`.
+The dates in the sample data are fixed (January to November 2026), but some screens show the day the data was posted, which is the day you run `seed.py`. The dashboard always shows the current month.

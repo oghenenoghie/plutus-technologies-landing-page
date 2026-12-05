@@ -1,7 +1,8 @@
 """Fill a LOCAL Plutus API with a fictional organisation, Sample Trading Ltd, for the /docs screenshots.
 
 Never point this at production: it signs up an organisation, creates users and employees, locks
-nine pay runs and posts invoices, bills, journals and stock.
+nine pay runs and posts invoices, bills, receipts, journals, expense claims and stock, then closes
+accounting periods.
 
     uv run python <this file> state.json      # run from the plutus-hr-system checkout
 
@@ -11,6 +12,7 @@ Writes the ids capture.js needs to state.json.
 import calendar
 import json
 import sys
+import time
 
 import httpx
 
@@ -26,9 +28,21 @@ def call(method: str, route: str, data: object = None, token: str | None = None)
     token = token or state.get("token")
     headers = {"Authorization": f"Bearer {token}"} if token else {}
     r = client.request(method, API + route, json=data, headers=headers)
+    for _ in range(3):
+        if r.status_code == 429:  # sign-in is rate limited: wait out the minute
+            time.sleep(61)
+        elif r.status_code in (404, 409):  # the step before may not be committed yet
+            time.sleep(1.5)
+        else:
+            break
+        r = client.request(method, API + route, json=data, headers=headers)
     if r.status_code >= 300:
         sys.exit(f"{method} {route} -> {r.status_code} {r.text[:400]}")
     return r.json() if r.content else None
+
+
+def login(email: str) -> str:
+    return call("POST", "/auth/login", {"identifier": email, "password": PASSWORD})["access_token"]
 
 
 def email_for(name: str) -> str:
@@ -53,9 +67,15 @@ for code, name, kind in [
     ("rent_expense", "Rent", "expense"),
     ("utilities_expense", "Utilities", "expense"),
     ("logistics_expense", "Logistics", "expense"),
-    ("owner_capital", "Share Capital", "equity"),
+    ("office_supplies_expense", "Office Supplies", "expense"),
+    ("travel_expense", "Travel and Transport", "expense"),
+    ("professional_fees", "Professional Fees", "expense"),
+    ("other_income", "Other Income", "revenue"),
+    ("accrued_expenses", "Accrued Expenses", "liability"),
+    ("retained_earnings", "Retained Earnings", "equity"),
 ]:
     call("POST", "/chart-of-accounts", {"code": code, "name": name, "type": kind})
+accounts = {a["code"]: a["id"] for a in call("GET", "/chart-of-accounts")}
 for email, role in [
     ("accountant@example.com", "accountant"),
     ("payroll@example.com", "payroll_manager"),
@@ -63,6 +83,30 @@ for email, role in [
     ("auditor@example.com", "auditor"),
 ]:
     call("POST", "/memberships", {"email": email, "password": PASSWORD, "role": role})
+# Work is shared out so that, as in a real finance team, one person makes and another checks.
+# Two steps are left to one person on purpose, for the segregation of duties report.
+ACCOUNTANT = login("accountant@example.com")
+PAYROLL = login("payroll@example.com")
+
+# Income and expenditure categories, each tied to an account in the chart
+categories = {}
+for kind, code, name, account in [
+    ("income", "SALES", "Sales of goods", "revenue"),
+    ("income", "SCRAP_SALES", "Sale of pallets and packaging", "other_income"),
+    ("income", "STORAGE_SUBLET", "Sublet of storage space", "other_income"),
+    ("expenditure", "OFFICE_SUPPLIES", "Office supplies", "office_supplies_expense"),
+    ("expenditure", "TRAVEL", "Travel and transport", "travel_expense"),
+    ("expenditure", "HAULAGE", "Haulage and delivery", "logistics_expense"),
+    ("expenditure", "POWER_WATER", "Power and water", "utilities_expense"),
+    ("expenditure", "RENT", "Rent", "rent_expense"),
+    ("expenditure", "STAFF_WELFARE", "Staff welfare", "employee_expense"),
+]:
+    categories[code] = call(
+        "POST",
+        "/accounting-categories",
+        {"category_type": kind, "code": code, "name": name, "chart_account_id": accounts[account]},
+    )["id"]
+call("PATCH", f"/accounting-categories/{categories['STAFF_WELFARE']}", {"is_active": False})
 
 # 2. Branches, departments and thirteen employees with reporting lines
 branches = {
@@ -133,6 +177,7 @@ for dept, head in [
 state["pay_runs"] = []
 for month in range(1, 10):
     last = calendar.monthrange(2026, month)[1]
+    preparer = None if month == 1 else PAYROLL
     run = call(
         "POST",
         "/pay-runs",
@@ -142,9 +187,12 @@ for month in range(1, 10):
             "frequency": "monthly",
             "employee_ids": list(employees.values()),
         },
+        token=preparer,
     )
-    call("POST", f"/pay-runs/{run['id']}/validate", {"override_variance": True})
+    call("POST", f"/pay-runs/{run['id']}/validate", {"override_variance": True}, token=preparer)
     call("POST", f"/pay-runs/{run['id']}/lock")
+    if month < 9:
+        call("POST", f"/pay-runs/{run['id']}/mark-paid", token=PAYROLL)
     state["pay_runs"].append(run["id"])
 
 # 4. Three leave requests made through self-service, one approved
@@ -156,7 +204,7 @@ for number, kind, start, end, days, reason in [
 ]:
     email = email_for(next(p[1] for p in PEOPLE if p[0] == number))
     call("POST", f"/employees/{employees[number]}/create-login", {"email": email, "password": PASSWORD})
-    token = call("POST", "/auth/login", {"identifier": email, "password": PASSWORD})["access_token"]
+    token = login(email)
     body = {"leave_type": kind, "start_date": start, "end_date": end, "days": days, "reason": reason}
     requests.append(call("POST", "/leave-requests/me", body, token=token)["id"])
 call("POST", f"/leave-requests/{requests[2]}/approve")
@@ -170,13 +218,14 @@ customers = {
     )["id"]
     for i, name in enumerate(["Harbour Retail Ltd", "Crescent Hotels Ltd", "Greenfield Schools", "Riverside Clinics"])
 }
+# paid: True in full, False not at all, or the amount received so far
 for number, customer, issued, amount, paid in [
     ("INV-0001", "Harbour Retail Ltd", "2026-07-08", 4_850_000, True),
     ("INV-0002", "Crescent Hotels Ltd", "2026-07-22", 2_300_000, True),
     ("INV-0003", "Greenfield Schools", "2026-08-05", 3_150_000, True),
     ("INV-0004", "Harbour Retail Ltd", "2026-08-19", 5_400_000, True),
     ("INV-0005", "Riverside Clinics", "2026-09-03", 1_950_000, True),
-    ("INV-0006", "Crescent Hotels Ltd", "2026-09-17", 2_750_000, False),
+    ("INV-0006", "Crescent Hotels Ltd", "2026-09-17", 2_750_000, 1_000_000),
     ("INV-0007", "Harbour Retail Ltd", "2026-10-02", 6_100_000, False),
     ("INV-0008", "Greenfield Schools", "2026-10-14", 3_400_000, False),
 ]:
@@ -190,25 +239,35 @@ for number, customer, issued, amount, paid in [
             "issue_date": issued,
             "due_date": f"{y}-{int(m) + 1:02d}-{d}",
             "revenue_account_code": "revenue",
+            "accounting_category_id": categories["SALES"],
             "amount_minor": amount * 100,
             "description": "Supply of goods",
         },
     )
     call("POST", f"/invoices/{invoice['id']}/send")
-    if paid:
+    if paid is True:
         call("POST", f"/invoices/{invoice['id']}/pay")
+    elif paid:
+        call("POST", f"/invoices/{invoice['id']}/pay", {"amount_minor": paid * 100})
 
 # 6. Vendors and bills: four paid, two approved and outstanding
 vendors = {
     name: call("POST", "/vendors", {"name": name})["id"]
     for name in ["Northgate Stationers", "Bluewater Logistics", "Keystone Properties", "Brightline Utilities"]
 }
+BILL_CATEGORY = {
+    "office_supplies_expense": "OFFICE_SUPPLIES",
+    "logistics_expense": "HAULAGE",
+    "rent_expense": "RENT",
+    "utilities_expense": "POWER_WATER",
+}
+# paid: True in full, False not at all, or the amount paid so far
 for number, vendor, dated, account, amount, vat, paid in [
-    ("NS-1041", "Northgate Stationers", "2026-07-10", "contractor_expense", 380_000, 28_500, True),
+    ("NS-1041", "Northgate Stationers", "2026-07-10", "office_supplies_expense", 380_000, 28_500, True),
     ("BL-2207", "Bluewater Logistics", "2026-07-25", "logistics_expense", 920_000, 69_000, True),
     ("KP-0907", "Keystone Properties", "2026-08-01", "rent_expense", 1_500_000, 0, True),
     ("BU-0831", "Brightline Utilities", "2026-08-31", "utilities_expense", 410_000, 30_750, True),
-    ("BL-2290", "Bluewater Logistics", "2026-09-20", "logistics_expense", 1_050_000, 78_750, False),
+    ("BL-2290", "Bluewater Logistics", "2026-09-20", "logistics_expense", 1_050_000, 78_750, 500_000),
     ("KP-1007", "Keystone Properties", "2026-10-01", "rent_expense", 1_500_000, 0, False),
 ]:
     y, m, d = dated.split("-")
@@ -221,27 +280,53 @@ for number, vendor, dated, account, amount, vat, paid in [
             "bill_date": dated,
             "due_date": f"{y}-{int(m) + 1:02d}-{min(int(d), 28):02d}",
             "expense_account_code": account,
+            "accounting_category_id": categories[BILL_CATEGORY[account]],
             "amount_minor": amount * 100,
             "vat_minor": vat * 100,
             "description": "Monthly charge",
         },
+        token=ACCOUNTANT,
     )
-    call("POST", f"/bills/{bill['id']}/approve")
-    if paid:
-        call("POST", f"/bills/{bill['id']}/pay")
+    one_person = number == "BU-0831"
+    call("POST", f"/bills/{bill['id']}/approve", token=ACCOUNTANT if one_person else None)
+    payer = None if one_person else ACCOUNTANT
+    if paid is True:
+        call("POST", f"/bills/{bill['id']}/pay", token=payer)
+    elif paid:
+        call("POST", f"/bills/{bill['id']}/pay", {"amount_minor": paid * 100}, token=payer)
 
-# 7. Opening capital, a bank account and a statement, three lines of it matched
+# 7. Manual journals, each submitted by one person and approved by another: opening capital,
+# an accrual, a reclassification that is then reversed, and one still awaiting approval
+def journal(dated: str, description: str, debit: str, credit: str, amount: int, approve: bool = True, by=None) -> dict:
+    draft = call(
+        "POST",
+        "/general-ledger/journal-drafts",
+        {
+            "entry_date": dated,
+            "description": description,
+            "lines": [
+                {"account_code": debit, "debit_minor": amount * 100, "credit_minor": 0},
+                {"account_code": credit, "debit_minor": 0, "credit_minor": amount * 100},
+            ],
+        },
+        token=by,
+    )
+    if approve:
+        draft = call("POST", f"/general-ledger/journal-drafts/{draft['id']}/approve", {}, token=ACCOUNTANT if by is None else None)
+    return draft
+
+
+journal("2026-01-02", "Opening share capital", "cash", "share_capital", 80_000_000)
+journal("2026-10-31", "Accrued electricity for October", "utilities_expense", "accrued_expenses", 185_000)
+reclass = journal("2026-10-31", "Reclassify October haulage charged to rent", "logistics_expense", "rent_expense", 240_000)
 call(
     "POST",
-    "/general-ledger/journal-entries",
-    {
-        "description": "Opening share capital",
-        "lines": [
-            {"account_code": "cash", "debit_minor": 25_000_000_00, "description": "Capital paid in"},
-            {"account_code": "owner_capital", "credit_minor": 25_000_000_00},
-        ],
-    },
+    f"/general-ledger/journal-entries/{reclass['posted_journal_entry_id']}/reverse",
+    {"reason": "Entered twice: the haulage is already on bill BL-2290", "reversal_date": "2026-10-31"},
 )
+journal("2026-11-30", "Accrued audit fee for 2026", "professional_fees", "accrued_expenses", 1_200_000, approve=False, by=ACCOUNTANT)
+
+# 8. A bank account and its statement: three lines matched, two payroll payments, and a statement period
 bank = call(
     "POST",
     "/company-bank-accounts",
@@ -276,10 +361,66 @@ for line in reconciliation["unmatched_statement_lines"]:
             ledger.remove(entry)
             break
 
-# 8. Inventory: two warehouses, five items, a received order, an open order, a draft, an issue and a transfer
+# September's net pay: eleven paid in one bulk transfer and settled, one failed, one awaiting the bank
+september = state["pay_runs"][-1]
+payslips = {p["employee_id"]: p for p in call("GET", f"/pay-runs/{september}/payslips")}
+failed, awaiting = payslips[employees["ST-012"]], payslips[employees["ST-009"]]
+bulk = [p for p in payslips.values() if p not in (failed, awaiting)]
+for i, payslip in enumerate(bulk):
+    call(
+        "POST",
+        f"/pay-runs/{september}/payslips/{payslip['id']}/disbursement-outcome",
+        {"status": "settled", "reference": f"NIP-SEP26-{i + 1:03d}"},
+        token=PAYROLL,
+    )
+call(
+    "POST",
+    f"/pay-runs/{september}/payslips/{failed['id']}/disbursement-outcome",
+    {"status": "failed", "reference": "NIP-SEP26-012", "note": "Beneficiary name does not match the account"},
+    token=PAYROLL,
+)
+line = call(
+    "POST",
+    f"/company-bank-accounts/{bank}/statement-lines",
+    {
+        "statement_date": "2026-09-30",
+        "description": "NIP bulk salary payment SEP-2026",
+        "amount_minor": -sum(p["net_minor"] for p in bulk),
+    },
+)
+call("POST", f"/company-bank-accounts/{bank}/statement-lines/{line['id']}/classify-payroll")
+for payslip in bulk:
+    call(
+        "POST",
+        f"/company-bank-accounts/{bank}/statement-lines/{line['id']}/payroll-allocations",
+        {"payslip_id": payslip["id"], "allocated_minor": payslip["net_minor"]},
+    )
+line = call(
+    "POST",
+    f"/company-bank-accounts/{bank}/statement-lines",
+    {"statement_date": "2026-10-02", "description": "NIP transfer HALIMA YUSUF SALARY SEP-2026", "amount_minor": -awaiting["net_minor"]},
+)
+call("POST", f"/company-bank-accounts/{bank}/statement-lines/{line['id']}/classify-payroll")
+call("POST", f"/company-bank-accounts/{bank}/payroll-exceptions/refresh")
+
+# The July to September statement as a statement period, still open
+lines = call("GET", f"/company-bank-accounts/{bank}/statement-lines")
+movement = sum(l["amount_minor"] for l in lines if "2026-07-01" <= l["statement_date"] <= "2026-09-30")
+call(
+    "POST",
+    f"/company-bank-accounts/{bank}/reconciliation-sessions",
+    {
+        "statement_start_date": "2026-07-01",
+        "statement_end_date": "2026-09-30",
+        "opening_balance_minor": 25_000_000_00,
+        "closing_balance_minor": 25_000_000_00 + movement,
+    },
+)
+
+# 9. Inventory: two warehouses, five items, a received order, an open order, a draft, an issue and a transfer
 call("PUT", "/inventory/settings", {"enabled": True})
 pieces = next(u["id"] for u in call("GET", "/inventory/units") if u["code"] == "PCS")
-categories = {
+item_categories = {
     name: call("POST", "/inventory/categories", {"name": name})["id"]
     for name in ["Packaged foods", "Beverages", "Office supplies"]
 }
@@ -307,7 +448,7 @@ for sku, name, category, cost, reorder, lots in [
             "name": name,
             "item_type": "stock",
             "base_unit_id": pieces,
-            "category_id": categories[category],
+            "category_id": item_categories[category],
             "reorder_level": reorder,
             "default_cost_minor": cost * 100,
             "preferred_vendor_id": supplier,
@@ -412,6 +553,88 @@ call(
         "lines": [{"line_id": l["id"], "received_quantity_base": l.get("quantity_base") or l["quantity"]} for l in lines],
     },
 )
+
+# 10. Money received and spent without an invoice or a bill; one receipt entered twice and cancelled
+for category, method, description, payer, reference, amount, vat, dated in [
+    ("SCRAP_SALES", "cash", "Sale of used pallets and cartons", "Okeke Recyclers", "CR-0412", 85_000, 6_375, "2026-09-12"),
+    ("STORAGE_SUBLET", "bank", "Sublet of storage bay B, October", "Crescent Hotels Ltd", "TRF-77120", 450_000, 33_750, "2026-10-01"),
+    ("SALES", "cash", "Walk-in sale: two bags of rice", None, "CR-0418", 156_000, 11_700, "2026-10-18"),
+    ("SALES", "cash", "Walk-in sale: two bags of rice", None, "CR-0418", 156_000, 11_700, "2026-10-18"),
+]:
+    receipt = call(
+        "POST",
+        "/direct-receipts",
+        {
+            "income_category_id": categories[category],
+            "payment_method": method,
+            "bank_account_id": bank if method == "bank" else None,
+            "description": description,
+            "payer": payer,
+            "reference": reference,
+            "amount_minor": amount * 100,
+            "vat_minor": vat * 100,
+            "receipt_date": dated,
+        },
+        token=ACCOUNTANT,
+    )
+call("POST", f"/direct-receipts/{receipt['id']}/cancel", {"reason": "Entered twice"}, token=ACCOUNTANT)
+for account, method, category, description, payee, reference, amount, dated in [
+    ("office_supplies_expense", "cash", "Office supplies", "Printer toner for the Ikeja office", "Northgate Stationers", "CASH-0921", 42_500, "2026-10-06"),
+    ("travel_expense", "bank", "Travel", "Flights to Abuja for the stock count", "Sample Air", "TRF-77302", 96_000, "2026-10-21"),
+]:
+    call(
+        "POST",
+        "/direct-expenditures",
+        {
+            "expense_account_id": accounts[account],
+            "payment_method": method,
+            "bank_account_id": bank if method == "bank" else None,
+            "category": category,
+            "description": description,
+            "payee": payee,
+            "reference": reference,
+            "amount_minor": amount * 100,
+            "expenditure_date": dated,
+        },
+        token=ACCOUNTANT,
+    )
+
+# 11. Expense claims under expenditure categories, two of them with a policy limit
+for category, limit in [("TRAVEL", 150_000), ("OFFICE_SUPPLIES", 50_000)]:
+    call("PUT", f"/expenses/policy-limits/categories/{categories[category]}", {"max_amount_minor": limit * 100}, token=ACCOUNTANT)
+for number, category, description, amount, dated, outcome in [
+    ("ST-006", "TRAVEL", "Taxi fares for client visits in Wuse", 18_500, "2026-11-04", "reimbursed"),
+    ("ST-011", "OFFICE_SUPPLIES", "Box files and printer paper", 12_800, "2026-11-10", "approved"),
+    ("ST-008", "TRAVEL", "Bus fare to Abuja for the stock transfer", 24_000, "2026-11-18", "pending"),
+]:
+    token = login(email_for(next(p[1] for p in PEOPLE if p[0] == number)))
+    claim = call(
+        "POST",
+        "/expenses/me",
+        {"accounting_category_id": categories[category], "description": description, "amount_minor": amount * 100, "expense_date": dated},
+        token=token,
+    )
+    if outcome != "pending":
+        call("POST", f"/expenses/{claim['id']}/approve", {})
+    if outcome == "reimbursed":
+        call("POST", f"/expenses/{claim['id']}/reimburse", token=ACCOUNTANT)
+
+# 12. Fixed assets: two bought this year and office furniture owned before Plutus, and a month's depreciation
+for name, tag, acquired, cost, months, opening in [
+    ("Delivery van", "FA-0001", "2026-03-02", 18_500_000, 60, False),
+    ("Forklift, 2.5 tonne", "FA-0002", "2026-04-15", 9_600_000, 96, False),
+    ("Office furniture, Ikeja", "FA-0003", "2024-01-10", 3_200_000, 60, True),
+]:
+    body = {"name": name, "asset_tag": tag, "acquisition_date": acquired, "cost_minor": cost * 100, "useful_life_months": months}
+    if opening:
+        body |= {"opening_balance": True, "opening_accumulated_depreciation_minor": 1_280_000_00, "opening_funding_account": "share_capital"}
+    call("POST", "/fixed-assets", body, token=ACCOUNTANT)
+call("POST", "/fixed-assets/batch-depreciation", token=ACCOUNTANT)
+
+# 13. The 2026 fiscal year in twelve periods, January to September reviewed and closed
+periods = call("POST", "/accounting-periods/generate", {"fiscal_year": 2026, "start_month": 1}, token=ACCOUNTANT)
+for period in sorted(periods, key=lambda p: p["period_number"])[:9]:
+    call("POST", f"/accounting-periods/{period['id']}/close", token=ACCOUNTANT)
 
 with open(sys.argv[1], "w") as f:
     json.dump(state, f, indent=2)
