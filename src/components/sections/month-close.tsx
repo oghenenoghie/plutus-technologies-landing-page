@@ -3,19 +3,19 @@ import { SectionHead, sectionClass } from "@/components/section-head";
 const STEPS = [
   {
     title: "Set up the books",
-    body: "RC number, company TIN, VAT registration, financial year end and opening balances. This sets which taxes and returns apply.",
+    body: "RC number, company TIN, VAT registration, financial year, opening balances, and the categories and accounts each posting uses. This sets which taxes and returns apply.",
   },
   {
     title: "Record the month",
-    body: "Invoices, bills, payments, stock movements and pay runs. Each one posts double-entry, with VAT and WHT calculated as it posts.",
+    body: "Invoices and receipts, bills and payments, stock movements and pay runs. Each posts double-entry with VAT and WHT; a manual journal waits for a second person to approve it.",
   },
   {
     title: "Reconcile",
-    body: "Bank statements matched line by line, stock value checked against the inventory account, and anything unexplained held for review.",
+    body: "Bank statements imported and matched line by line, salary payments tied to payslips, stock value checked against the inventory account, and anything unexplained held as an exception.",
   },
   {
     title: "Close, file and report",
-    body: "Lock the period, file VAT and WHT returns with their schedules, and produce the trial balance and financial statements.",
+    body: "Close the month, file VAT and WHT returns with their schedules, and produce the trial balance and statements. At year end, one closing journal moves the profit to retained earnings.",
   },
 ];
 

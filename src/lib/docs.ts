@@ -4,7 +4,11 @@
  * Guide text last rechecked against plutus-hr-system-frontend main at c398a577eafbdfcee079f0db6e3cc32f199d218c
  * (20 November 2026). The Accounting guide and the Payroll guide's payment outcomes were rechecked against
  * plutus-hr-system-frontend main at 25669feb464560a8bfbdfee3b5c49584e109db7e and plutus-hr-system main at
- * 7181e417ccddfd18548b7edf1a153121e47a2669 (3 December 2026). Screenshots are in public/docs/screens; they are retained reference captures from
+ * 7181e417ccddfd18548b7edf1a153121e47a2669 (3 December 2026). The Accounting guide's month and year close (lock-date) was
+ * rechecked against plutus-hr-system-frontend main at a2b576f8f1d349f545b61f863c4aaaeeb2928247 and plutus-hr-system main at
+ * 8a483a27b895ba01c3d276f4b91806666334f0ca (5 December 2026), as were the sections added or changed that day: invoice receipts,
+ * direct receipts, the trial balance as at a date, journal reversal, the ledger-account bank reconciliation, the department
+ * profit and loss account, the VAT report, the audit trail, segregation of duties, and expense claims. Screenshots are in public/docs/screens; they are retained reference captures from
  * local Cloud-app builds with fictional organisations and sample figures, not a claim that every screen
  * has been recaptured against that commit. Refresh screenshots whenever the corresponding app screen changes.
  * The control a step points at is outlined in gold.
@@ -186,9 +190,9 @@ export const DOC_GUIDES: DocGuide[] = [
     slug: "accounting",
     title: "Accounting",
     summary:
-      "Accounts and categories, invoices and receipts, bills and payments, journals, bank and payroll reconciliation, statements and closing a period.",
+      "Accounts and categories, invoices and receipts, bills and payments, journals and their reversal, bank and payroll reconciliation, statements, audit checks and closing the month and year.",
     description:
-      "How to set up the chart of accounts, categories and posting accounts, invoice customers and take part payments, record and pay vendor bills, post journals for approval, reconcile the bank and payroll payments, and close a period in Plutus.",
+      "How to set up the chart of accounts, categories and posting accounts, invoice customers and take part payments, record and pay vendor bills, record money received or spent without an invoice or bill, post and reverse journals, reconcile the bank and payroll payments, check the audit trail and segregation of duties, and close the month and the year in Plutus.",
     sections: [
       {
         id: "chart-of-accounts",
@@ -252,7 +256,7 @@ export const DOC_GUIDES: DocGuide[] = [
           "Add the customer first: **Customer List**, then **New Customer**, with their name, contact email and phone, Tax ID and address.",
           "Choose **New Customer Invoice**. Pick the customer and enter the issue date, due date, revenue account, amount and a description. To classify the sale, pick an **Income category (optional)** and its revenue account is filled in for you. Leave the invoice number blank for the next one in sequence (INV-0001, INV-0002, …).",
           "Leave **Post to the books now** ticked to record the revenue and the amount receivable straight away. Untick it to keep a draft, and post it later with **Send**.",
-          "When the customer pays, choose **Receipts & Balance**. Enter the amount received, which can be less than the balance due, choose the account it was paid into and choose **Record Receipt**. Record each further payment the same way.",
+          "When the customer pays, choose **Receipts & Balance**. **Amount received** starts at the balance due: change it for a part payment (it can't be more than the balance). Choose the **Deposit account** it was paid into, an active cash or bank account, and choose **Record Receipt**. Record each further payment the same way.",
         ],
         points: [
           "Each receipt debits the cash or bank account and credits accounts receivable; revenue and VAT aren't posted again. The invoice stays **sent** while a balance is due, and shows **paid** once it's cleared.",
@@ -300,6 +304,27 @@ export const DOC_GUIDES: DocGuide[] = [
         note: "**Recent direct expenditures** lists what has been recorded. The posting is checked against the lock date like any other journal. Money an employee spent and wants back is an expense claim, not a direct expenditure.",
       },
       {
+        id: "direct-receipts",
+        title: "Record money received without an invoice",
+        where: ["Accounts", "Payables & Receivables", "Direct Receipts"],
+        roles: BOOKS,
+        intro:
+          "For income that arrives with no customer invoice behind it, such as a cash sale, record a direct receipt. Plutus posts it straight away: Dr cash or the company bank account, Cr the income category's revenue account and, if VAT was charged, Cr output VAT.",
+        steps: [
+          "Set up an income category first, from **Categories** on the General Ledger page. A receipt takes its revenue account from its category.",
+          "Choose **Record receipt** and pick the **Income category**. The account it posts to is shown beneath it.",
+          "Enter the **Date received**. Under **Received into**, choose **Cash** or **Company bank account**, and for a bank receipt pick the account.",
+          "Enter the **Amount excluding VAT** and, if VAT was charged, the **Output VAT (optional)**. VAT is entered as an amount; Plutus doesn't work it out from a rate.",
+          "Fill in **Received from (optional)** and **Reference (optional)** if you have them, and the **Description**. Check the **Total received**, then choose **Record receipt**.",
+        ],
+        points: [
+          "**Receipts** lists each one, newest first, with its net amount, VAT, total and status.",
+          "To undo a receipt, choose **Cancel** beside it, give a **Reason** and choose **Cancel receipt**. Plutus reverses its journal, dated today or the receipt's date if that is later. The receipt stays listed as cancelled.",
+          "A receipt that charged VAT counts as output VAT in the **VAT Report** for the month it was received, unless it has been cancelled.",
+          "A date on or before the lock date, or in a closed period, is refused.",
+        ],
+      },
+      {
         id: "fixed-assets",
         title: "Fixed assets and depreciation",
         where: ["Accounts", "Financial Information", "Fixed Assets"],
@@ -322,7 +347,7 @@ export const DOC_GUIDES: DocGuide[] = [
         where: ["Accounts", "Financial Information", "General Ledger"],
         roles: BOOKS,
         intro:
-          "The trial balance lists every account with its debits, credits and balance. Payroll, invoices, bills, payments and inventory post here on their own. A journal you enter by hand needs someone else's approval before it reaches the books.",
+          "The trial balance lists every account with its debits, credits and balance, grouped under Assets, Liabilities, Equity, Revenue and Expenses, with a total for each group and a grand total. Payroll, invoices, bills, payments and inventory post here on their own. A journal you enter by hand needs someone else's approval before it reaches the books.",
         steps: [
           "Choose **New Journal Entry**. Enter the **Journal date** and a description.",
           "Add a line for each account, with the side (debit or credit) and the amount; **Add Line** adds another.",
@@ -333,6 +358,7 @@ export const DOC_GUIDES: DocGuide[] = [
           "Whoever submitted a journal can't approve or reject it. With no approval steps set up, any other Super Admin, Payroll Manager or Accountant can decide it; **Manual Journals** can be given steps of its own under **Company Info → Approval Workflows**.",
           "The lock date is checked when the journal is approved, not when it's submitted. A header account or an inactive account can't take a line.",
           "**Ledger Entries**, below the trial balance, lists every posting line. Search by description or account, or filter by department.",
+          "Choose an **As at** date to see the trial balance, and the position cards above it, as they stood at the end of that day; **Show everything** returns to all dates. Lines count by their accounting date. If total debits and total credits ever differ, the trial balance says **Out of balance** and by how much.",
         ],
         shots: [shot("general-ledger", "The General Ledger trial balance", "Every posting from payroll, WHT and manual journal entries.")],
       },
@@ -347,6 +373,25 @@ export const DOC_GUIDES: DocGuide[] = [
           "Choose **From** and **To** dates to look at one period; the opening balance is then everything before the From date. **Clear dates** goes back to the whole history.",
         ],
         note: "Lines are dated by their journal's own date and listed in date order. If more than 500 lines match, the first 500 are shown; narrow the dates to see the rest. **Back to General Ledger** returns to the trial balance.",
+      },
+      {
+        id: "reverse-journal",
+        title: "Reverse a manual journal",
+        where: ["Accounts", "Financial Information", "General Ledger"],
+        roles: BOOKS,
+        intro:
+          "A posted journal is never edited or deleted. If a manual journal was wrong, reverse it: Plutus posts a new journal with every line mirrored, and the two stay linked in the ledger.",
+        steps: [
+          "In the trial balance, choose an account the journal posted to. Under **Transaction history**, choose the journal's source to open it with its date, reference, description and lines.",
+          "Choose **Reverse journal**. Enter a **Reason**, such as posted to the wrong account, and the **Reversal date**: today unless you change it, and never before the journal's own date.",
+          "Choose **Reverse journal** in the form to post the reversal.",
+        ],
+        points: [
+          "In the account's history, the original carries a **Reversed** badge and the new journal a **Reversal** badge. Choose either badge to open the other journal; the reversal shows its **Reason for reversal**.",
+          "Only a manual journal is reversed here. A journal posted by a document, such as a bill, invoice, payment, receipt, pay run, fixed asset or inventory document, is corrected from that document: void the bill, reverse the pay run, cancel the direct receipt, and so on.",
+          "A journal that has already been reversed, or is itself a reversal, can't be reversed again.",
+          "The reversal date must be open: not on or before the lock date, and not in a closed period.",
+        ],
       },
       {
         id: "bank-reconciliation",
@@ -369,6 +414,7 @@ export const DOC_GUIDES: DocGuide[] = [
           "A period completes only when every statement line in it is matched and the opening balance plus its lines equals the closing balance. Once completed it is locked: its lines can't be changed, and nothing can be imported or added in its dates.",
           "To undo an adjustment while its period is open, choose **Reverse** beside it with a date and reason. Plutus posts a correcting journal; the original stays in the books.",
           "**Export Reconciliation CSV** downloads the reconciliation. Salary payments are reconciled on the **Payroll** tab, below.",
+          "**By Ledger Account (read-only)** keeps the lines recorded under the older reconciliation by ledger account, as history: they can no longer be imported, matched or unmatched. Enter any line still marked Unmatched on the **By Bank Account** tab, by adding it or importing the statement, and match it there.",
         ],
         note: "The **Bank Balance**, **Ledger Balance** and **Difference** update as you match. When every line is matched, both lists read “Nothing outstanding”.",
         shots: [shot("bank-reconciliation", "The Bank Reconciliation page", "Unmatched statement lines on the left, unmatched ledger entries on the right.")],
@@ -403,8 +449,9 @@ export const DOC_GUIDES: DocGuide[] = [
         intro: "Both statements are computed live from the general ledger, so they always match it.",
         steps: [
           "For the profit and loss account, choose the **From** and **To** dates. It shows sales less cost of sales as gross profit, adds other income, then deducts overheads to arrive at net profit or loss.",
+          "To see one department, choose it under **Department**; **All departments** shows the whole company. A department's statement counts only ledger lines allocated to it, such as payroll for its staff. Postings without a department, such as invoices, bills and depreciation, are left out.",
           "For the balance sheet (under **Balance Sheet**), choose the **As at** date. It runs top to bottom: fixed assets, current assets, less current liabilities, net assets, then capital and reserves.",
-          "Choose **PDF** to download either statement, or **Email** to send it.",
+          "Choose **PDF** to download either statement, or **Email** to send it. A department's profit and loss account downloads and sends for that department.",
         ],
         note: "The **Profit and Loss Reserve** in capital and reserves carries the profit or loss to date. Depreciation and lease amortisation appear in the figures only after they have been posted from the Fixed Asset Register (monthly or by the year-end run). The balance sheet also reports fixed assets at cost less accumulated depreciation/amortisation; the asset-by-asset breakdown is in the register.",
         shots: [
@@ -421,18 +468,50 @@ export const DOC_GUIDES: DocGuide[] = [
           "The monthly VAT Report brings together VAT charged on customer invoices and VAT charged on vendor bills, then shows the net amount payable or refundable for the selected month.",
         steps: [
           "Open **VAT Report** under **Accounts → Financial Information**. The report defaults to the current month; use the **Month** selector to choose another month.",
-          "Review **Output VAT**: VAT charged on invoices sent in the selected month, less VAT reversed by credit notes issued in that month.",
+          "Review **Output VAT**: VAT charged on invoices sent in the selected month and VAT entered on direct receipts received in it, less VAT reversed by credit notes issued in that month.",
           "Review **Input VAT**: VAT charged on vendor bills approved in the selected month.",
           "Compare the two figures in **Summary**. A positive net is **Net VAT payable**; a negative net is a VAT credit shown as **Net VAT refundable (credit)**; zero is shown as **Net VAT**.",
           "Use the sales and purchases tables to review documents grouped by VAT treatment/rate, including standard-rated, other rates, zero-rated and exempt documents. The **Documents** table lists the date, type, number, customer or vendor, rate, net amount and VAT amount.",
           "Choose **Print** for a print-ready report, or **PDF** to download the monthly VAT report.",
         ],
         note:
-          "Invoices count once sent (including invoices later marked paid); vendor bills count once approved (including bills later marked paid); credit notes count in the month they are issued. Draft invoices and draft bills are excluded and their counts are shown when present. The report follows each document's own date, not its payment date. It is a supporting schedule: check the figures against the tax authority's return before filing. The report currently offers print and PDF output; it does not provide an Excel export.",
+          "Invoices count once sent (including invoices later marked paid); vendor bills count once approved (including bills later partly or fully paid); credit notes count in the month they are issued; direct receipts count unless cancelled, with their rate shown as **VAT (amount entered)**. Draft invoices and draft bills are excluded and their counts are shown when present. The report follows each document's own date, not its payment date. It is a supporting schedule: check the figures against the tax authority's return before filing. The report currently offers print and PDF output; it does not provide an Excel export.",
+      },
+      {
+        id: "audit-trail",
+        title: "Search the audit trail",
+        where: ["Accounts", "Financial Information", "Audit Trail"],
+        roles: [...BOOKS, "auditor"],
+        intro: "The audit trail lists every recorded action, most recent first: when it happened, who did it, the action and what it was done to.",
+        steps: [
+          "Under **Filters**, narrow the list by **Entity Type**, **Action** (for example leave_request.approve), **Actor** or the **From** and **To** dates, then choose **Apply**. **Clear** removes the filters.",
+          "Choose a name in the **Actor** column to see only that person's events.",
+          "Choose **Details** on an event to see what was recorded with it, and **Hide** to close it.",
+          "Set how many events a page shows under **Per page**, and use **Newer** and **Older** to page through.",
+        ],
+        note: "An end date before the start date is flagged and not applied. An action taken by the system rather than a person, such as a scheduled job, shows **System** as the actor.",
+      },
+      {
+        id: "segregation-of-duties",
+        title: "Check segregation of duties",
+        where: ["Accounts", "Financial Information", "Segregation of Duties"],
+        roles: [...BOOKS, "auditor"],
+        intro:
+          "This report lists transactions where one login took two steps that should be split between two people, such as entering and approving the same bill. It only flags them; it doesn't block anything.",
+        steps: [
+          "Under **Filters**, enter the **From** and **To** dates, which are when the second step was taken (leave them empty for all time), and pick a **Check**, or **All checks**. Choose **Apply**.",
+          "**Findings** lists each transaction with the check it failed, the login, and the first and second steps, most recent second step first.",
+          "Choose **Export CSV** to download the findings for the same dates.",
+        ],
+        points: [
+          "The checks: a manual journal approved by the person who submitted it; a vendor bill entered and approved, or approved and paid, by the same person; an expense claim or loan approved by the employee it belongs to, or approved and then reimbursed or disbursed by the same person; a pay run prepared and locked, or locked and marked paid, by the same person; a bank reconciliation started and closed by the same person; and a contractor invoice entered and paid by the same person.",
+          "**Checks run** shows where each check finds who took each step, the transaction's own records or the audit log, and how many it found.",
+          "**What this report can't see** lists its blind spots, so an empty report isn't over-read. Steps read from the audit log are only seen since audit logging began. Steps run by a scheduled job record no login. Direct expenditures are entered and paid in one step, so there is nothing to compare. Customer invoices and receipts, fixed assets, inventory documents and HR requests such as leave aren't covered.",
+        ],
       },
       {
         id: "lock-date",
-        title: "Close a period with the lock date",
+        title: "Close a month, and the year",
         where: ["Accounts", "Financial Information", "Accounting Settings"],
         roles: ["admin", "accountant"],
         steps: [
@@ -441,8 +520,10 @@ export const DOC_GUIDES: DocGuide[] = [
           "If you need to reopen a period, choose **Remove lock** and confirm. This removes the posting restriction, including for periods already reported, so use it only when authorised.",
         ],
         points: [
-          "Plutus Cloud also keeps accounting periods: twelve monthly periods per financial year, starting from the month the year begins. Nothing dated in a closed period can be posted, the same as a date under the lock, and reopening a period needs a reason of at least 5 characters, kept with who reopened it and when. Only a Super Admin or an Accountant can create, close or reopen periods, and each change is recorded in the **Audit Trail**. The app has no screen for periods yet, so close a period with the lock date.",
-          "Plutus Desktop doesn't have accounting periods yet; it uses the lock date alone.",
+          "Under **Accounting periods**, choose **Set up a fiscal year**, enter the **Fiscal year** and its **First month**, and choose **Set up year**: Plutus creates its twelve monthly periods. Choose **Close** beside a month once it has been reviewed. Nothing dated in a closed period can be posted, the same as a date under the lock. **Reopen** asks for a reason of at least 5 characters, which is kept.",
+          "Under **Year-end close**, enter the **Fiscal year** and choose **Close fiscal year**. Every period of the year must be closed first. Plutus posts one closing journal, dated the year's last day, that moves every revenue and expense balance for the year to retained earnings. The year's profit and loss report is unchanged.",
+          "While a year is closed, none of its periods can be reopened. **Reopen fiscal year** asks for a reason and reverses the closing journal, and the periods stay closed: to post an adjustment, reopen its period, then close that period and the year again.",
+          "Only a Super Admin or an Accountant can set up, close or reopen periods and years; the other accounting roles see them read-only.",
         ],
         note: "Only a Super Admin or an Accountant can change the lock date. On the same page, **Statutory remittances** decides whether marking a statutory liability as remitted also posts the payment, and **Posting account mappings** chooses the accounts postings go to.",
         shots: [shot("accounting-settings", "The Accounting Settings page", "The lock date, and whether statutory remittances post to the ledger.")],
@@ -825,8 +906,8 @@ export const DOC_GUIDES: DocGuide[] = [
   {
     slug: "people",
     title: "People & HR",
-    summary: "Employee records, self-service logins, departments, the org chart and leave.",
-    description: "How to add employees, give them self-service access, organise departments and approve leave in Plutus.",
+    summary: "Employee records, self-service logins, departments, the org chart, leave and expense claims.",
+    description: "How to add employees, give them self-service access, organise departments, approve leave, and handle expense claims and their policy limits in Plutus.",
     sections: [
       {
         id: "add-employees",
@@ -883,6 +964,26 @@ export const DOC_GUIDES: DocGuide[] = [
           "Choose **History** to see every decision on a request.",
         ],
         shots: [shot("leave", "The Leave & Attendance page", "Pending requests with Approve and Reject; approved ones keep their history.")],
+      },
+      {
+        id: "expenses",
+        title: "Expense claims and policy limits",
+        where: ["HR", "Requests & Time", "Expenses"],
+        roles: BOOKS,
+        intro:
+          "Employees claim back money they spent for the company. Once expenditure categories are set up in accounting, each claim is filed under one, and its cost goes to that category's expense account.",
+        steps: [
+          "The employee fills in **Submit an Expense Claim** in **My Workspace**, or the claim form on the **Expenses** page: the **Category**, a description, the amount, the expense date and, if they have one, a **Receipt URL (optional)**.",
+          "The claim waits as pending. A Super Admin, Payroll Manager or Accountant chooses **Approve** or **Reject**. Approving posts it on the expense date: Dr the category's expense account, Cr the amount owed to employees.",
+          "When the money has gone out to the employee, choose **Reimburse**. Plutus posts the payment, dated today: Dr the amount owed to employees, Cr cash.",
+        ],
+        points: [
+          "With expenditure categories set up, **Category** is a list of them. An organisation that has none types the category instead.",
+          "A claim with no category is charged to the default employee expense account. Approval is refused if the category's account can't take postings, for example because it has been made inactive.",
+          "**Expense policy limits** sets the most a single claim may be in a category; a claim over the limit is refused when it's submitted. Choose **Set a limit**, pick the **Category**, enter the **Limit per claim** and choose **Save limit**. **Edit** changes a limit and **Remove** drops it.",
+          "A limit set before categories existed shows **Not linked to a category**, and one on a deactivated category shows **Inactive category**. Remove them once they no longer apply.",
+          "Everyone who can see all claims can read the limits; only a Super Admin, Payroll Manager or Accountant can change them. The **Segregation of Duties** report flags a claim approved by the employee who made it.",
+        ],
       },
     ],
   },

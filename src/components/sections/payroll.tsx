@@ -13,6 +13,8 @@ const PAYROLL_FEATURES = [
   ["Six countries", "Nigeria, Ghana, Kenya, Rwanda, The Gambia and Côte d'Ivoire, each in its own currency. Outside Nigeria, an admin first enters the figures the sources leave open, under Tax Settings."],
   ["Statutory liabilities", "Each run raises its country's liabilities with their due dates: PAYE, pension, NHF, NSITF and ITF in Nigeria; PAYE, NSSF, SHIF and the Housing Levy in Kenya; and so on."],
   ["Journals at lock", "Gross pay, employer contributions and levies post to the ledger as balanced journals when a run is locked."],
+  ["Payment outcomes", "Each employee's net pay recorded as settled or failed against the bank's reference. Retries and corrections are kept as separate attempts. Plutus never moves the money."],
+  ["Payroll reconciliation", "Salary payments on the bank statement allocated to payslips, one bulk transfer across many, with exceptions to resolve and a report for any dates you choose."],
   ["Final settlement", "Leavers' final pay worked out in the same engine, and their termination recorded."],
   ["Nigeria's extras", "Withholding tax on contractor payments, a pay-change simulation, and the PAYE calculator band by band."],
 ] as const;

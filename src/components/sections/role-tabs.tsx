@@ -48,18 +48,18 @@ const ROLES: Role[] = [
     blurb: "Journals, bills, invoices, inventory, reconciliation and returns.",
     path: "app.plutusng.com/general-ledger",
     title: "Month-end close · March 2026",
-    sub: "Reconcile, review and lock the period",
+    sub: "Reconcile, review and close the period",
     kv: [
       ["Journals", "1,286"],
-      ["Unreconciled", "4"],
+      ["To approve", "2"],
       ["Trial balance", "Balanced"],
     ],
     rows: [
       ["Bank rec · Operating account", "4 lines", "warn", "Open"],
-      ["Inventory vs GL", "₦0 diff.", "good", "Reconciled"],
+      ["Payroll payments · March run", "48 of 48", "good", "Settled"],
       ["VAT return · March", "₦690,000", "good", "Ready"],
     ],
-    perms: ["General ledger", "Vendors & customers", "Bank reconciliation", "Inventory", "Fixed assets", "Financial reports"],
+    perms: ["General ledger", "Vendors & customers", "Bank reconciliation", "Inventory", "Period close", "Financial reports"],
   },
   {
     id: "department",
@@ -91,14 +91,14 @@ const ROLES: Role[] = [
     kv: [
       ["Entries", "14,902"],
       ["Reversals", "41"],
-      ["Periods locked", "12 of 12"],
+      ["Periods closed", "12 of 12"],
     ],
     rows: [
-      ["December 2025 · Lock date", "Set", "good", "Closed"],
+      ["FY2025 · Year-end close", "Closing journal", "good", "Closed"],
       ["JE-1186 · Accrual reversal", "Linked", "mute", "Reversal"],
-      ["Stocktake ST-007 · Variance", "Approved", "good", "Posted"],
+      ["Segregation of duties · FY2025", "2 findings", "warn", "Review"],
     ],
-    perms: ["Read-only ledgers", "Financial reports", "Inventory reports", "Payroll reports", "Audit trail"],
+    perms: ["Read-only ledgers", "Financial reports", "Inventory reports", "Payroll reports", "Audit trail", "Segregation of duties"],
   },
 ];
 

@@ -67,7 +67,11 @@ export const FEATURE_PAGES = [
     href: "/accounting",
     title: "Accounting & tax",
     blurb: "Double-entry books with VAT, WHT, company income tax and the development levy calculated as entries post.",
-    points: ["General ledger and chart of accounts", "Vendor bills and customer invoices", "VAT and WHT returns with schedules"],
+    points: [
+      "Invoices, bills and receipts, with part payments",
+      "Bank and payroll reconciliation",
+      "VAT and WHT returns, and a month-end and year-end close",
+    ],
   },
   {
     href: "/inventory",
