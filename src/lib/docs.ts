@@ -73,9 +73,10 @@ export interface DocGuide {
 
 // Pixel sizes of the WebP files. Everything else is 1600×1000.
 const SIZES: Record<string, [number, number]> = {
-  dashboard: [1600, 844],
-  "payroll-derivation": [1090, 950],
-  "payroll-derivation-ke": [1064, 980],
+  dashboard: [1600, 952],
+  "payroll-derivation": [1078, 1374],
+  "payroll-derivation-ke": [1078, 970],
+  "payment-outcomes": [1600, 1444],
 };
 
 function shot(name: string, alt: string, caption: string): DocShot {
@@ -180,7 +181,7 @@ export const DOC_GUIDES: DocGuide[] = [
           shot(
             "dashboard",
             "The Overview dashboard",
-            "Active employees, outstanding statutory liability, pending requests, cash, payables, receivables and the last pay run.",
+            "Headcount, payroll cost, attendance and pending approvals, above the workforce and department charts.",
           ),
         ],
       },
@@ -232,6 +233,7 @@ export const DOC_GUIDES: DocGuide[] = [
           "Choose **Deactivate** on a category you no longer use, and **Reactivate** to bring it back.",
         ],
         note: "On a vendor bill, choosing an expenditure category fills in its expense account; on a customer invoice, an income category fills in its revenue account. Plutus refuses a bill or invoice whose account doesn't match its category's account.",
+        shots: [shot("categories", "The Income and Expenditure Categories page", "Expenditure categories, each mapped to an expense account; one deactivated.")],
       },
       {
         id: "posting-accounts",
@@ -246,6 +248,7 @@ export const DOC_GUIDES: DocGuide[] = [
           "Choose **Save**.",
         ],
         note: "A change applies to postings from then on; journals already in the books keep the accounts they were posted to. Payroll Managers and Auditors can see the mappings, but only a Super Admin or an Accountant can change them.",
+        shots: [shot("posting-accounts", "Posting account mappings on the Accounting Settings page", "Each role, the type of account it needs, and the account it posts to now.")],
       },
       {
         id: "invoices",
@@ -265,7 +268,7 @@ export const DOC_GUIDES: DocGuide[] = [
           "**View & Print** shows the invoice with both parties' addresses and Tax IDs, ready to print. **PDF** downloads it and **Email** sends it.",
           "**Recurring** sets up invoices that repeat on a schedule.",
         ],
-        shots: [shot("invoices", "The Customers page listing invoices", "Each invoice's status, with the actions that apply to it.")],
+        shots: [shot("invoices", "The Customers page listing invoices", "Each invoice's status, what has been received and what is still due, and the actions that apply to it.")],
       },
       {
         id: "bills",
@@ -287,7 +290,7 @@ export const DOC_GUIDES: DocGuide[] = [
           "**Void** cancels a draft bill. **Cancel & Reverse** cancels an approved bill, paid or not: Plutus reverses each of its payments first, then the approval journal. The original and reversing entries all stay in the books.",
         ],
         note: "Net payable is the amount plus VAT, less withholding tax. **View & Print** shows the bill ready to print, with whether it's in the books yet. Each bill keeps a **History** of what happened to it.",
-        shots: [shot("bills", "The Vendors page listing bills", "VAT and withholding tax show under each bill's net payable.")],
+        shots: [shot("bills", "The Vendors page listing bills", "Under each bill's net payable, what has been paid, what is still due and the VAT. BL-2290 is partly paid.")],
       },
       {
         id: "direct-expenditure",
@@ -302,6 +305,7 @@ export const DOC_GUIDES: DocGuide[] = [
           "Fill in **Payee (optional)** and **Reference (optional)** if you have them, and the **Description**, then choose **Record and pay expenditure**.",
         ],
         note: "**Recent direct expenditures** lists what has been recorded. The posting is checked against the lock date like any other journal. Money an employee spent and wants back is an expense claim, not a direct expenditure.",
+        shots: [shot("direct-expenditure", "The Record direct expenditure form, filled in", "A cash payment for office supplies, ready to post, above the recent direct expenditures.")],
       },
       {
         id: "direct-receipts",
@@ -323,6 +327,10 @@ export const DOC_GUIDES: DocGuide[] = [
           "A receipt that charged VAT counts as output VAT in the **VAT Report** for the month it was received, unless it has been cancelled.",
           "A date on or before the lock date, or in a closed period, is refused.",
         ],
+        shots: [
+          shot("direct-receipts", "The Direct Receipts page", "Net amount, VAT and total for each receipt. A cancelled receipt stays listed, with its reason."),
+          shot("direct-receipt-new", "The Record a direct receipt form", "A bank receipt with output VAT entered as an amount, and the total received."),
+        ],
       },
       {
         id: "fixed-assets",
@@ -340,6 +348,7 @@ export const DOC_GUIDES: DocGuide[] = [
           "The register also offers **Depreciate** or **Amortise** for an individual active asset, and **Run Monthly Depreciation** for all active assets. The year-end action is a separate year-end calculation; use the monthly action for routine monthly postings.",
           "Leased assets have their own register, are amortised the same way, and take **Lease Payment** to reduce the lease liability.",
         ],
+        shots: [shot("fixed-assets", "The Fixed Assets register", "Cost, accumulated depreciation and net book value, with the register's actions above.")],
       },
       {
         id: "journals",
@@ -360,7 +369,10 @@ export const DOC_GUIDES: DocGuide[] = [
           "**Ledger Entries**, below the trial balance, lists every posting line. Search by description or account, or filter by department.",
           "Choose an **As at** date to see the trial balance, and the position cards above it, as they stood at the end of that day; **Show everything** returns to all dates. Lines count by their accounting date. If total debits and total credits ever differ, the trial balance says **Out of balance** and by how much.",
         ],
-        shots: [shot("general-ledger", "The General Ledger trial balance", "Every posting from payroll, WHT and manual journal entries.")],
+        shots: [
+          shot("general-ledger", "The General Ledger page", "The ledger position and the trial balance, grouped by account type."),
+          shot("journal-approval", "Manual journals awaiting approval", "A journal the accountant submitted, waiting for someone else to approve it."),
+        ],
       },
       {
         id: "account-ledger",
@@ -373,6 +385,7 @@ export const DOC_GUIDES: DocGuide[] = [
           "Choose **From** and **To** dates to look at one period; the opening balance is then everything before the From date. **Clear dates** goes back to the whole history.",
         ],
         note: "Lines are dated by their journal's own date and listed in date order. If more than 500 lines match, the first 500 are shown; narrow the dates to see the rest. **Back to General Ledger** returns to the trial balance.",
+        shots: [shot("account-ledger", "The Rent account's ledger", "Each journal line with the running balance after it. A reversed journal and its reversal carry badges.")],
       },
       {
         id: "reverse-journal",
@@ -392,6 +405,7 @@ export const DOC_GUIDES: DocGuide[] = [
           "A journal that has already been reversed, or is itself a reversal, can't be reversed again.",
           "The reversal date must be open: not on or before the lock date, and not in a closed period.",
         ],
+        shots: [shot("reverse-journal", "A manual journal opened from an account's ledger", "Its date, description and lines, with Reverse journal below.")],
       },
       {
         id: "bank-reconciliation",
@@ -440,6 +454,7 @@ export const DOC_GUIDES: DocGuide[] = [
           "**Payroll reconciliation audit history** lists every classification, allocation, exception resolution and completed period on the account, with who did it.",
           "A statement period that contains payroll lines can only be completed once each of them is fully allocated to payslips.",
         ],
+        shots: [shot("payroll-reconciliation", "The Payroll tab of Bank Reconciliation", "The bank account and locked pay run, then the outgoing lines not yet marked as payroll.")],
       },
       {
         id: "statements",
@@ -455,8 +470,8 @@ export const DOC_GUIDES: DocGuide[] = [
         ],
         note: "The **Profit and Loss Reserve** in capital and reserves carries the profit or loss to date. Depreciation and lease amortisation appear in the figures only after they have been posted from the Fixed Asset Register (monthly or by the year-end run). The balance sheet also reports fixed assets at cost less accumulated depreciation/amortisation; the asset-by-asset breakdown is in the register.",
         shots: [
-          shot("financial-statements", "The Profit and Loss Account", "Sales, cost of sales and overheads by account for the dates you choose."),
-          shot("balance-sheet", "The Balance Sheet", "Fixed assets first, then current assets and liabilities, then capital and reserves."),
+          shot("financial-statements", "The Profit and Loss Account", "Sales, cost of sales, other income and overheads by account, for the dates and department you choose."),
+          shot("balance-sheet", "The Balance Sheet", "Fixed assets at cost less depreciation, then current assets, less the liabilities due within a year."),
         ],
       },
       {
@@ -476,6 +491,7 @@ export const DOC_GUIDES: DocGuide[] = [
         ],
         note:
           "Invoices count once sent (including invoices later marked paid); vendor bills count once approved (including bills later partly or fully paid); credit notes count in the month they are issued; direct receipts count unless cancelled, with their rate shown as **VAT (amount entered)**. Draft invoices and draft bills are excluded and their counts are shown when present. The report follows each document's own date, not its payment date. It is a supporting schedule: check the figures against the tax authority's return before filing. The report currently offers print and PDF output; it does not provide an Excel export.",
+        shots: [shot("vat-report", "The VAT Report for October 2026", "Output VAT from direct receipts, no input VAT, and the net payable.")],
       },
       {
         id: "audit-trail",
@@ -490,6 +506,7 @@ export const DOC_GUIDES: DocGuide[] = [
           "Set how many events a page shows under **Per page**, and use **Newer** and **Older** to page through.",
         ],
         note: "An end date before the start date is flagged and not applied. An action taken by the system rather than a person, such as a scheduled job, shows **System** as the actor.",
+        shots: [shot("audit-trail", "The Audit Trail filtered to bills", "Each action on a bill, most recent first, with the role of the user who took it.")],
       },
       {
         id: "segregation-of-duties",
@@ -508,6 +525,7 @@ export const DOC_GUIDES: DocGuide[] = [
           "**Checks run** shows where each check finds who took each step, the transaction's own records or the audit log, and how many it found.",
           "**What this report can't see** lists its blind spots, so an empty report isn't over-read. Steps read from the audit log are only seen since audit logging began. Steps run by a scheduled job record no login. Direct expenditures are entered and paid in one step, so there is nothing to compare. Customer invoices and receipts, fixed assets, inventory documents and HR requests such as leave aren't covered.",
         ],
+        shots: [shot("segregation-of-duties", "The Segregation of Duties report", "Two findings: a bill entered and approved by one person, and a pay run prepared and locked by one person.")],
       },
       {
         id: "lock-date",
@@ -526,7 +544,10 @@ export const DOC_GUIDES: DocGuide[] = [
           "Only a Super Admin or an Accountant can set up, close or reopen periods and years; the other accounting roles see them read-only.",
         ],
         note: "Only a Super Admin or an Accountant can change the lock date. On the same page, **Statutory remittances** decides whether marking a statutory liability as remitted also posts the payment, and **Posting account mappings** chooses the accounts postings go to.",
-        shots: [shot("accounting-settings", "The Accounting Settings page", "The lock date, and whether statutory remittances post to the ledger.")],
+        shots: [
+          shot("accounting-settings", "The Accounting Settings page", "The lock date, then the 2026 accounting periods with January to September closed."),
+          shot("year-end-close", "The Year-end close card", "Fiscal year 2026 can't be closed yet: three of its periods are still open."),
+        ],
       },
     ],
   },
@@ -783,6 +804,7 @@ export const DOC_GUIDES: DocGuide[] = [
           "When a failed payment is sent again, choose **Record retry** and record how it went. To correct a settled one, choose **Add correction**.",
         ],
         note: "Each outcome is kept as a separate attempt, with the count and the date of the latest, so nothing recorded is overwritten. To tie the payments to the bank statement, use the **Payroll** tab of Bank Reconciliation, in the Accounting guide.",
+        shots: [shot("payment-outcomes", "The Payroll disbursement panel on a posted run", "Eleven payments settled, one failed and one still awaiting the bank's outcome.")],
       },
       {
         id: "payslips",
@@ -797,11 +819,11 @@ export const DOC_GUIDES: DocGuide[] = [
         ],
         note: "In Nigeria, PAYE is cumulative over the tax year. Plutus taxes the year-to-date chargeable income and subtracts the PAYE already withheld, so a pay rise or a missed month is handled properly.",
         shots: [
-          shot("payroll-run", "A locked pay run with its payslips", "Gross, PAYE and net for every employee in the run."),
+          shot("payroll-run", "A posted pay run", "Gross, net and statutory deductions, then what the run owes each authority and when it is due."),
           shot(
             "payroll-derivation",
             "A Nigerian payslip's derivation",
-            "Gross pay, pension, NHF, rent relief and cumulative chargeable income, then PAYE and net pay.",
+            "Gross pay, pension, NHF, rent relief and cumulative chargeable income, then PAYE, worked out band by band on the year so far, and net pay.",
           ),
           shot(
             "payroll-derivation-ke",
@@ -984,6 +1006,7 @@ export const DOC_GUIDES: DocGuide[] = [
           "A limit set before categories existed shows **Not linked to a category**, and one on a deactivated category shows **Inactive category**. Remove them once they no longer apply.",
           "Everyone who can see all claims can read the limits; only a Super Admin, Payroll Manager or Accountant can change them. The **Segregation of Duties** report flags a claim approved by the employee who made it.",
         ],
+        shots: [shot("expenses", "Expense policy limits and the claims list", "Limits on two categories, and claims that are approved, reimbursed and pending.")],
       },
     ],
   },
