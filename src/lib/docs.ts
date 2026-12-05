@@ -4,7 +4,9 @@
  * Guide text last rechecked against plutus-hr-system-frontend main at c398a577eafbdfcee079f0db6e3cc32f199d218c
  * (20 November 2026). The Accounting guide and the Payroll guide's payment outcomes were rechecked against
  * plutus-hr-system-frontend main at 25669feb464560a8bfbdfee3b5c49584e109db7e and plutus-hr-system main at
- * 7181e417ccddfd18548b7edf1a153121e47a2669 (3 December 2026). Screenshots are in public/docs/screens; they are retained reference captures from
+ * 7181e417ccddfd18548b7edf1a153121e47a2669 (3 December 2026). The Accounting guide's month and year close (lock-date) was
+ * rechecked against plutus-hr-system-frontend main at a2b576f8f1d349f545b61f863c4aaaeeb2928247 and plutus-hr-system main at
+ * 8a483a27b895ba01c3d276f4b91806666334f0ca (5 December 2026). Screenshots are in public/docs/screens; they are retained reference captures from
  * local Cloud-app builds with fictional organisations and sample figures, not a claim that every screen
  * has been recaptured against that commit. Refresh screenshots whenever the corresponding app screen changes.
  * The control a step points at is outlined in gold.
@@ -432,7 +434,7 @@ export const DOC_GUIDES: DocGuide[] = [
       },
       {
         id: "lock-date",
-        title: "Close a period with the lock date",
+        title: "Close a month, and the year",
         where: ["Accounts", "Financial Information", "Accounting Settings"],
         roles: ["admin", "accountant"],
         steps: [
@@ -441,8 +443,10 @@ export const DOC_GUIDES: DocGuide[] = [
           "If you need to reopen a period, choose **Remove lock** and confirm. This removes the posting restriction, including for periods already reported, so use it only when authorised.",
         ],
         points: [
-          "Plutus Cloud also keeps accounting periods: twelve monthly periods per financial year, starting from the month the year begins. Nothing dated in a closed period can be posted, the same as a date under the lock, and reopening a period needs a reason of at least 5 characters, kept with who reopened it and when. Only a Super Admin or an Accountant can create, close or reopen periods, and each change is recorded in the **Audit Trail**. The app has no screen for periods yet, so close a period with the lock date.",
-          "Plutus Desktop doesn't have accounting periods yet; it uses the lock date alone.",
+          "Under **Accounting periods**, choose **Set up a fiscal year**, enter the **Fiscal year** and its **First month**, and choose **Set up year**: Plutus creates its twelve monthly periods. Choose **Close** beside a month once it has been reviewed. Nothing dated in a closed period can be posted, the same as a date under the lock. **Reopen** asks for a reason of at least 5 characters, which is kept.",
+          "Under **Year-end close**, enter the **Fiscal year** and choose **Close fiscal year**. Every period of the year must be closed first. Plutus posts one closing journal, dated the year's last day, that moves every revenue and expense balance for the year to retained earnings. The year's profit and loss report is unchanged.",
+          "While a year is closed, none of its periods can be reopened. **Reopen fiscal year** asks for a reason and reverses the closing journal, and the periods stay closed: to post an adjustment, reopen its period, then close that period and the year again.",
+          "Only a Super Admin or an Accountant can set up, close or reopen periods and years; the other accounting roles see them read-only.",
         ],
         note: "Only a Super Admin or an Accountant can change the lock date. On the same page, **Statutory remittances** decides whether marking a statutory liability as remitted also posts the payment, and **Posting account mappings** chooses the accounts postings go to.",
         shots: [shot("accounting-settings", "The Accounting Settings page", "The lock date, and whether statutory remittances post to the ledger.")],

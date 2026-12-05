@@ -7,10 +7,10 @@ const PILLARS = [
     title: "Ledger Core",
     body: "Double-entry books with a full audit trail, from the first invoice to the financial statements.",
     items: [
-      "Chart of accounts and general ledger",
-      "Vendor bills and customer invoices",
-      "Bank reconciliation and an accounting lock date",
-      "Profit and loss, balance sheet and financial reports",
+      "General ledger, with a second person approving manual journals",
+      "Invoices, bills and direct receipts, with part payments",
+      "Bank and payroll reconciliation",
+      "Month-end periods and a year-end close",
     ],
   },
   {
@@ -36,7 +36,10 @@ const PILLARS = [
   },
 ];
 
-/** Every screen in the app, grouped as its Full Feature Map groups them (plutus-hr-system-frontend, src/lib/nav.ts). */
+/**
+ * Every screen in the app, grouped as its Full Feature Map groups them (plutus-hr-system-frontend, src/lib/nav.ts),
+ * checked against main on 5 December 2026.
+ */
 export const MODULE_GROUPS = [
   {
     heading: "Accounts",
@@ -45,13 +48,16 @@ export const MODULE_GROUPS = [
       "Chart of Accounts",
       "Vendors and Bills",
       "Customers and Invoices",
+      "Direct Receipts",
       "Bank Reconciliation",
       "Profit and Loss Account",
       "Balance Sheet",
       "Financial Reports",
+      "VAT Report",
       "Fixed Assets",
       "Budgets",
       "Audit Trail",
+      "Segregation of Duties",
       "Accounting Settings",
     ],
   },
@@ -134,7 +140,7 @@ export const MODULE_GROUPS = [
   {
     heading: "Company and controls",
     items: [
-      "Setup and Onboarding",
+      "Company Information",
       "Integrations",
       "Approval Workflows",
       "Documents",
