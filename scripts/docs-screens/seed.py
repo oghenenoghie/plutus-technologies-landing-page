@@ -88,25 +88,41 @@ for email, role in [
 ACCOUNTANT = login("accountant@example.com")
 PAYROLL = login("payroll@example.com")
 
-# Income and expenditure categories, each tied to an account in the chart
-categories = {}
-for kind, code, name, account in [
-    ("income", "SALES", "Sales of goods", "revenue"),
-    ("income", "SCRAP_SALES", "Sale of pallets and packaging", "other_income"),
-    ("income", "STORAGE_SUBLET", "Sublet of storage space", "other_income"),
-    ("expenditure", "OFFICE_SUPPLIES", "Office supplies", "office_supplies_expense"),
-    ("expenditure", "TRAVEL", "Travel and transport", "travel_expense"),
-    ("expenditure", "HAULAGE", "Haulage and delivery", "logistics_expense"),
-    ("expenditure", "POWER_WATER", "Power and water", "utilities_expense"),
-    ("expenditure", "RENT", "Rent", "rent_expense"),
-    ("expenditure", "STAFF_WELFARE", "Staff welfare", "employee_expense"),
+# Income and expenditure categories, each tied to an account in the chart. Codes run INC-001 and
+# EXP-001 upwards; the keys are only this script's names for them.
+categories, category_names = {}, {}
+for key, kind, code, name, account in [
+    ("SALES", "income", "INC-001", "Sales of goods", "revenue"),
+    ("SCRAP_SALES", "income", "INC-002", "Sale of pallets and packaging", "other_income"),
+    ("STORAGE_SUBLET", "income", "INC-003", "Sublet of storage space", "other_income"),
+    ("OFFICE_SUPPLIES", "expenditure", "EXP-001", "Office supplies", "office_supplies_expense"),
+    ("TRAVEL", "expenditure", "EXP-002", "Travel and transport", "travel_expense"),
+    ("HAULAGE", "expenditure", "EXP-003", "Haulage and delivery", "logistics_expense"),
+    ("POWER_WATER", "expenditure", "EXP-004", "Power and water", "utilities_expense"),
+    ("RENT", "expenditure", "EXP-005", "Rent", "rent_expense"),
+    ("STAFF_WELFARE", "expenditure", "EXP-006", "Staff welfare", "employee_expense"),
 ]:
-    categories[code] = call(
+    categories[key] = call(
         "POST",
         "/accounting-categories",
         {"category_type": kind, "code": code, "name": name, "chart_account_id": accounts[account]},
     )["id"]
+    category_names[key] = name
 call("PATCH", f"/accounting-categories/{categories['STAFF_WELFARE']}", {"is_active": False})
+
+# Tax codes: three VAT treatments and withholding tax on goods and on services. A code holds no
+# rate; the Tax Codes page shows the one the compliance rules give today.
+tax_codes = {}
+for code, name, kind, treatment, rule_category in [
+    ("VAT-STD", "VAT at the standard rate", "vat", "standard", None),
+    ("VAT-ZERO", "Zero-rated supplies", "vat", "zero_rated", None),
+    ("VAT-EXEMPT", "Exempt supplies", "vat", "exempt", None),
+    ("WHT-GOODS", "Withholding tax on goods", "wht", None, "goods"),
+    ("WHT-SERVICES", "Withholding tax on services", "wht", None, "services"),
+]:
+    body = {"code": code, "name": name, "kind": kind}
+    body |= {"treatment": treatment} if treatment else {"rule_category": rule_category}
+    tax_codes[code] = call("POST", "/tax-codes", body)["id"]
 
 # 2. Branches, departments and thirteen employees with reporting lines
 branches = {
@@ -240,6 +256,7 @@ for number, customer, issued, amount, paid in [
             "due_date": f"{y}-{int(m) + 1:02d}-{d}",
             "revenue_account_code": "revenue",
             "accounting_category_id": categories["SALES"],
+            "department_id": departments["Sales"],
             "amount_minor": amount * 100,
             "description": "Supply of goods",
         },
@@ -261,6 +278,12 @@ BILL_CATEGORY = {
     "rent_expense": "RENT",
     "utilities_expense": "POWER_WATER",
 }
+BILL_DEPARTMENT = {
+    "office_supplies_expense": "Finance",
+    "logistics_expense": "Warehouse",
+    "rent_expense": "Operations",
+    "utilities_expense": "Operations",
+}
 # paid: True in full, False not at all, or the amount paid so far
 for number, vendor, dated, account, amount, vat, paid in [
     ("NS-1041", "Northgate Stationers", "2026-07-10", "office_supplies_expense", 380_000, 28_500, True),
@@ -281,6 +304,7 @@ for number, vendor, dated, account, amount, vat, paid in [
             "due_date": f"{y}-{int(m) + 1:02d}-{min(int(d), 28):02d}",
             "expense_account_code": account,
             "accounting_category_id": categories[BILL_CATEGORY[account]],
+            "department_id": departments[BILL_DEPARTMENT[account]],
             "amount_minor": amount * 100,
             "vat_minor": vat * 100,
             "description": "Monthly charge",
@@ -578,18 +602,24 @@ for category, method, description, payer, reference, amount, vat, dated in [
         token=ACCOUNTANT,
     )
 call("POST", f"/direct-receipts/{receipt['id']}/cancel", {"reason": "Entered twice"}, token=ACCOUNTANT)
-for account, method, category, description, payee, reference, amount, dated in [
-    ("office_supplies_expense", "cash", "Office supplies", "Printer toner for the Ikeja office", "Northgate Stationers", "CASH-0921", 42_500, "2026-10-06"),
-    ("travel_expense", "bank", "Travel", "Flights to Abuja for the stock count", "Sample Air", "TRF-77302", 96_000, "2026-10-21"),
+# Direct expenditures go to someone other than the maker for approval, and post on approval: the
+# accountant records three, the administrator approves two and the third waits.
+CATEGORY_ACCOUNT = {"OFFICE_SUPPLIES": "office_supplies_expense", "TRAVEL": "travel_expense", "HAULAGE": "logistics_expense"}
+for category, dept, method, description, payee, reference, amount, dated, approve in [
+    ("OFFICE_SUPPLIES", "Finance", "cash", "Printer toner for the Ikeja office", "Northgate Stationers", "CASH-0921", 42_500, "2026-10-06", True),
+    ("TRAVEL", "Warehouse", "cash", "Bus fares to Abuja for the stock count", "Sample Coaches", "CASH-0933", 36_000, "2026-10-21", True),
+    ("HAULAGE", "Warehouse", "cash", "Van hire to take shelving to the Abuja branch", "Bluewater Logistics", "CASH-0950", 65_000, "2026-11-19", False),
 ]:
-    call(
+    expenditure = call(
         "POST",
         "/direct-expenditures",
         {
-            "expense_account_id": accounts[account],
+            "expense_account_id": accounts[CATEGORY_ACCOUNT[category]],
+            "accounting_category_id": categories[category],
+            "department_id": departments[dept],
             "payment_method": method,
             "bank_account_id": bank if method == "bank" else None,
-            "category": category,
+            "category": category_names[category],
             "description": description,
             "payee": payee,
             "reference": reference,
@@ -598,6 +628,8 @@ for account, method, category, description, payee, reference, amount, dated in [
         },
         token=ACCOUNTANT,
     )
+    if approve:
+        call("POST", f"/direct-expenditures/{expenditure['id']}/approve")
 
 # 11. Expense claims under expenditure categories, two of them with a policy limit
 for category, limit in [("TRAVEL", 150_000), ("OFFICE_SUPPLIES", 50_000)]:
@@ -630,6 +662,14 @@ for name, tag, acquired, cost, months, opening in [
         body |= {"opening_balance": True, "opening_accumulated_depreciation_minor": 1_280_000_00, "opening_funding_account": "share_capital"}
     call("POST", "/fixed-assets", body, token=ACCOUNTANT)
 call("POST", "/fixed-assets/batch-depreciation", token=ACCOUNTANT)
+
+# The accountant narrows the overheads range, keeping 7500-7999 free; existing accounts keep their numbers
+call(
+    "PUT",
+    "/accounting-settings/account-number-ranges",
+    {"ranges": [{"category": "operating_expense", "range_from": 6000, "range_to": 7499}]},
+    token=ACCOUNTANT,
+)
 
 # 13. The 2026 fiscal year in twelve periods, January to September reviewed and closed
 periods = call("POST", "/accounting-periods/generate", {"fiscal_year": 2026, "start_month": 1}, token=ACCOUNTANT)

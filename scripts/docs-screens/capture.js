@@ -85,14 +85,22 @@ const SHOTS = [
   ["bills", "/bills", { act: (p) => mark(button(p, "New Vendor Bill")) }],
   ["direct-expenditure", "/expenses", {
     act: async (p) => {
-      await p.fill("#direct-category", "Office supplies");
+      await p.setViewportSize({ width: 1440, height: 1250 });
+      await pick(p, "#direct-category", "Office supplies");
       await p.fill("#direct-date", "2026-11-24");
-      await pick(p, "#direct-expense-account", "Office Supplies");
+      await pick(p, "#direct-department", "Operations");
       await p.fill("#direct-amount", "18500");
       await p.fill("#direct-payee", "Northgate Stationers");
       await p.fill("#direct-reference", "CASH-0957");
       await p.fill("#direct-description", "A4 paper for the Abuja branch");
-      await mark(button(p, "Record and pay expenditure"));
+      await top(p, "Record direct expenditure");
+      await mark(button(p, "Submit expenditure for approval"));
+    },
+    // Down to the end of the card, above the expense claim form.
+    clip: async (p) => {
+      const card = p.getByText("Recent direct expenditures", { exact: true }).locator("xpath=ancestor::div[contains(@class,'rounded')][1]");
+      const box = await card.first().boundingBox();
+      return { x: 0, y: 0, width: 1440, height: Math.ceil(box.y + box.height + 24) };
     },
   }],
   ["direct-receipts", "/direct-receipts", { act: (p) => mark(button(p, "Record receipt")) }],
@@ -160,6 +168,13 @@ const SHOTS = [
   ["segregation-of-duties", "/reports/segregation-of-duties"],
   ["fixed-assets", "/fixed-assets", { act: (p) => mark(button(p, "New Fixed Asset")) }],
   ["accounting-settings", "/accounting-settings", { act: (p) => mark(p.locator("main input[type=date]")) }],
+  ["account-numbering", "/accounting-settings", {
+    act: async (p) => {
+      await top(p, "Account numbering");
+      await mark(p.getByLabel("Overheads to", { exact: true }));
+    },
+  }],
+  ["tax-codes", "/tax-codes", { act: (p) => mark(button(p, "New Tax Code")) }],
   ["year-end-close", "/accounting-settings", {
     act: async (p) => {
       await top(p, "Statutory remittances");
@@ -179,6 +194,15 @@ const SHOTS = [
   ["inventory-reports", "/inventory/reports"],
   ["employees", "/employees", { act: (p) => mark(button(p, "New Employee")) }],
   ["employee-new", "/employees/new"],
+  ["employee-import", "/employees", {
+    act: async (p) => {
+      await button(p, "Bulk Import").click();
+      const dialog = p.getByRole("dialog");
+      await dialog.getByText("Paste CSV data", { exact: true }).waitFor();
+      await p.waitForTimeout(500);
+      await mark(dialog.getByText("Choose files", { exact: true }));
+    },
+  }],
   ["employee-detail", "/employees", {
     act: async (p) => {
       await button(p, "View").first().click();
