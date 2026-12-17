@@ -19,9 +19,9 @@ Everything here runs against local services only. Never point it at production: 
    uv run python /path/to/this/folder/seed_kenya.py state.json   # Tax Settings and engine payslips
    ```
 
-   `seed.py` signs in as three users (an admin, an accountant and a payroll officer) so that maker-checker steps have a different person approving, and so the Segregation of Duties report has two findings where one person did both. It waits and retries when sign-in is rate limited (10 a minute) and when the API answers before the previous step is committed. Sign-up is limited to 5 an hour, held in the API's memory: restart the API before seeding a fresh database twice in an hour.
+   `seed.py` signs in as three users (an admin, an accountant and a payroll officer) so that maker-checker steps have a different person approving, and so the Segregation of Duties report has two findings where one person did both: the accountant records the direct expenditures and the admin approves two of them. It waits and retries when sign-in is rate limited (10 a minute) and when the API answers before the previous step is committed. Sign-up is limited to 5 an hour, held in the API's memory: restart the API before seeding a fresh database twice in an hour. It needs an API from 16 December 2026 or later (category codes INC-001 and EXP-001, tax codes, direct expenditure approval).
 
-4. **Screenshots.** `capture.js` needs the `playwright` package and its Chromium. It runs Chromium in British English so dates read dd/mm/yyyy. To retake only some screens, list them: `node capture.js state.json out/ dashboard,bills`.
+4. **Screenshots.** `capture.js` needs the `playwright` package and its Chromium. It runs Chromium in British English so dates read dd/mm/yyyy. Its sign-ins count against the same limit as the seed's and are not retried: wait a minute after seeding. To retake only some screens, list them: `node capture.js state.json out/ dashboard,bills`.
 
    ```bash
    node capture.js state.json out/

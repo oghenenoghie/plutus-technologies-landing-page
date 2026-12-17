@@ -38,7 +38,7 @@ const PILLARS = [
 
 /**
  * Every screen in the app, grouped as its Full Feature Map groups them (plutus-hr-system-frontend, src/lib/nav.ts),
- * checked against main on 5 December 2026.
+ * checked against main on 17 December 2026.
  */
 export const MODULE_GROUPS = [
   {
@@ -59,6 +59,7 @@ export const MODULE_GROUPS = [
       "Audit Trail",
       "Segregation of Duties",
       "Accounting Settings",
+      "Tax Codes",
     ],
   },
   {

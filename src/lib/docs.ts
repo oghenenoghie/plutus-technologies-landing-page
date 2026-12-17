@@ -8,7 +8,13 @@
  * rechecked against plutus-hr-system-frontend main at a2b576f8f1d349f545b61f863c4aaaeeb2928247 and plutus-hr-system main at
  * 8a483a27b895ba01c3d276f4b91806666334f0ca (5 December 2026), as were the sections added or changed that day: invoice receipts,
  * direct receipts, the trial balance as at a date, journal reversal, the ledger-account bank reconciliation, the department
- * profit and loss account, the VAT report, the audit trail, segregation of duties, and expense claims. Screenshots are in public/docs/screens; they are retained reference captures from
+ * profit and loss account, the VAT report, the audit trail, segregation of duties, and expense claims.
+ * On 17 December 2026 the guides were rechecked against plutus-hr-system-frontend main at
+ * fa3aac59137ed7d6fdd15cc12356dbd21e47b4f5 and plutus-hr-system main at 19190a03569d3daddddbdbbbeff3e982c11685d2, for what
+ * merged from 5 to 11 December: the finer accounting permissions, account-number ranges and account editing, tax codes and
+ * their use on bills and invoices, departments on bills, invoices and direct expenditure, category codes and who maintains
+ * categories, approval of direct expenditure, the self-approval rules, payroll-line allocation, the disbursement totals and
+ * the employee import centre. Screenshots are in public/docs/screens; they are retained reference captures from
  * local Cloud-app builds with fictional organisations and sample figures, not a claim that every screen
  * has been recaptured against that commit. Refresh screenshots whenever the corresponding app screen changes.
  * The control a step points at is outlined in gold.
@@ -77,6 +83,7 @@ const SIZES: Record<string, [number, number]> = {
   "payroll-derivation": [1078, 1374],
   "payroll-derivation-ke": [1078, 970],
   "payment-outcomes": [1600, 1444],
+  "direct-expenditure": [1600, 1049],
 };
 
 function shot(name: string, alt: string, caption: string): DocShot {
@@ -143,11 +150,12 @@ export const DOC_GUIDES: DocGuide[] = [
         ],
         points: [
           "**Super Admin**: everything, including company setup, users and permissions.",
-          "**Payroll Manager** and **Accountant**: the same access, covering payroll, accounting and inventory.",
+          "**Payroll Manager** and **Accountant**: payroll, accounting and inventory. Only an Accountant, besides a Super Admin, closes accounting periods and changes the accounting settings, account numbering and income and expenditure categories.",
           "**HR Manager**: every employee record, but never pay figures.",
           "**Manager**: their direct reports. **Department Manager**: the departments they head.",
           "**Auditor**: read-only everywhere, with pay figures masked.",
           "**Employee**: their own payslips, leave, expenses and documents in self-service.",
+          "Accounting has a permission for each area, so one person's access can be narrowed or widened without changing their role. For example, revoking **accounting.payables.manage** stops someone recording vendors, bills and direct expenditure while they keep invoicing under **accounting.receivables.manage**. The others cover banking, fixed assets, budgets, financial statements, closing periods, accounting settings, tax settings and remittances, expenses and the audit log.",
         ],
         shots: [shot("permissions", "The Permissions page with a member selected", "Pick a member to see their role and every permission it grants.")],
       },
@@ -191,9 +199,9 @@ export const DOC_GUIDES: DocGuide[] = [
     slug: "accounting",
     title: "Accounting",
     summary:
-      "Accounts and categories, invoices and receipts, bills and payments, journals and their reversal, bank and payroll reconciliation, statements, audit checks and closing the month and year.",
+      "Accounts, number ranges and categories, tax codes, invoices and receipts, bills and payments, journals and their reversal, bank and payroll reconciliation, statements, audit checks and closing the month and year.",
     description:
-      "How to set up the chart of accounts, categories and posting accounts, invoice customers and take part payments, record and pay vendor bills, record money received or spent without an invoice or bill, post and reverse journals, reconcile the bank and payroll payments, check the audit trail and segregation of duties, and close the month and the year in Plutus.",
+      "How to set up the chart of accounts and its number ranges, categories, posting accounts and tax codes, invoice customers and take part payments, record and pay vendor bills, record money received or spent without an invoice or bill, post and reverse journals, reconcile the bank and payroll payments, check the audit trail and segregation of duties, and close the month and the year in Plutus.",
     sections: [
       {
         id: "chart-of-accounts",
@@ -201,7 +209,7 @@ export const DOC_GUIDES: DocGuide[] = [
         where: ["Accounts", "Financial Information", "General Ledger", "Chart of Accounts"],
         roles: BOOKS,
         intro:
-          "Plutus starts you with the accounts payroll, tax, receivables, payables and fixed assets post to, marked **Default**, each with a number: **1000 Cash and Bank**, **4000 Revenue** and so on. Inventory adds its own accounts when you switch it on. The number range an account sits in decides where it's reported.",
+          "Plutus starts you with the accounts payroll, tax, receivables, payables and fixed assets post to, marked **Default**, each with a number: **1000 Cash and Bank**, **4000 Revenue** and so on. Inventory adds its own accounts when you switch it on. An account's category decides where it's reported, and each category is numbered in its own four-digit range. The default ranges are below; a Super Admin or an Accountant can move them under **Accounting Settings**.",
         points: [
           "**1000–1499** current assets and **1500–1999** fixed (non-current) assets.",
           "**2000–2499** current liabilities and **2500–2999** non-current liabilities.",
@@ -211,28 +219,29 @@ export const DOC_GUIDES: DocGuide[] = [
         ],
         steps: [
           "Choose **New Account**.",
-          "Choose its category. Plutus fills in the next free number in that range; change it to any free number in the range if you prefer.",
+          "Choose its category. Plutus fills in the next free number in that category's range, next to the parent account if you choose one. Change it to any free number in the range if you prefer; a button beneath it puts the suggested number back. A number that isn't four digits, is outside the range or is already taken is flagged before you can save.",
           "To file it under another account, choose that account as its **Parent Account**. Only a header account of the same type can be a parent.",
           "Leave **Posting account (can receive journal entries)** ticked for an account you post to. Untick it to make a header that groups other accounts: it shows as **Group** in the chart and never takes a posting.",
           "Enter a name and choose **Create Account**.",
+          "To rename or renumber an account, or move it to another category of the same type, choose **Edit** beside it, make the change and choose **Save**. Renumbering leaves past entries alone: ledger lines post to the account's code, which never changes.",
         ],
-        note: "Accounts under a header are indented beneath it. Choose an account's **active** or **inactive** badge to switch it; an inactive account refuses new postings. You can also add a sales account while writing an invoice, or a cost of sales or overhead account while recording a bill: choose **+ New Account** beside the account field.",
+        note: "Accounts under a header are indented beneath it. Choose an account's **active** or **inactive** badge to switch it; an inactive account refuses new postings. An account numbered before its category's range moved shows **Outside range**: it keeps its number and keeps working, and only a new number given to it must be in the range. You can also add a sales account while writing an invoice, or a cost of sales or overhead account while recording a bill: choose **+ New Account** beside the account field.",
         shots: [shot("chart-of-accounts", "The Chart of Accounts", "Accounts by number, grouped into balance sheet and profit and loss ranges.")],
       },
       {
         id: "categories",
         title: "Income and expenditure categories",
         where: ["Accounts", "Financial Information", "General Ledger", "Categories"],
-        roles: BOOKS,
+        roles: ["admin", "accountant"],
         intro:
           "Categories describe what money comes in for and goes out on, in your own words, and tie each one to an account in the chart: an income category to a sales or other income account, an expenditure category to a cost of sales or overhead account.",
         steps: [
           "Choose **Expenditure** or **Income** above the **Category catalogue**.",
-          "Under **Create expenditure category** (or **Create income category**), enter a **Category code** such as OFFICE_SUPPLIES, a **Category name** and, if you like, a description.",
+          "Under **Create expenditure category** (or **Create income category**), enter a **Category code**: EXP-001 to EXP-999 for an expenditure category, INC-001 to INC-999 for an income one. Then a **Category name**, such as Office supplies, and, if you like, a description.",
           "Choose the **Mapped chart account**. Only active posting accounts of the matching type are offered. Then choose **Create category**.",
           "Choose **Deactivate** on a category you no longer use, and **Reactivate** to bring it back.",
         ],
-        note: "On a vendor bill, choosing an expenditure category fills in its expense account; on a customer invoice, an income category fills in its revenue account. Plutus refuses a bill or invoice whose account doesn't match its category's account.",
+        note: "On a vendor bill, choosing an expenditure category fills in its expense account; on a customer invoice, an income category fills in its revenue account. Plutus refuses a bill or invoice whose account doesn't match its category's account. Direct expenditure and expense claims are filed under expenditure categories too. Only a Super Admin or an Accountant can add or change categories; a Payroll Manager sees the catalogue read-only.",
         shots: [shot("categories", "The Income and Expenditure Categories page", "Expenditure categories, each mapped to an expense account; one deactivated.")],
       },
       {
@@ -251,6 +260,48 @@ export const DOC_GUIDES: DocGuide[] = [
         shots: [shot("posting-accounts", "Posting account mappings on the Accounting Settings page", "Each role, the type of account it needs, and the account it posts to now.")],
       },
       {
+        id: "account-numbering",
+        title: "Set the account-number ranges",
+        where: ["Accounts", "Financial Information", "Accounting Settings"],
+        roles: ["admin", "accountant"],
+        intro:
+          "**Account numbering** holds the four-digit range each category of account is numbered in. New accounts take the next free number in their category's range.",
+        steps: [
+          "Under **Account numbering**, change the **Range** of any category you want to move. The **Default** column shows where it started.",
+          "Choose **Save ranges**. A range that isn't four digits, ends before it starts or overlaps another category's is flagged, and nothing is saved until it's fixed.",
+          "**Restore default ranges** puts every category back, after you confirm.",
+        ],
+        points: [
+          "Changing a range never renumbers an account. An account left outside its category's new range keeps its number and keeps working, and the category says how many there are. Only a new account's number, or a number you change, is checked against the range.",
+          "The card reads **Default ranges** until a range is changed, then **Custom ranges**.",
+          "Below it, **Proposed default chart of accounts** offers **Preview template**: a suggested numbered chart set against yours, marking each of its accounts **In your chart**, **Not in your chart**, **Outside your range** or **Number used by** another account. It is pending accountant review and only a reference: nothing in it is ever applied to your chart.",
+        ],
+        note: "Payroll Managers and Auditors see the ranges read-only.",
+        shots: [shot("account-numbering", "The Account numbering card on the Accounting Settings page", "Each category's range beside its default. Overheads have been moved to 6000–7499.")],
+      },
+      {
+        id: "tax-codes",
+        title: "Tax codes",
+        where: ["Accounts", "Financial Information", "Tax Codes"],
+        roles: ["admin"],
+        intro:
+          "A tax code names a kind of VAT or withholding tax, such as standard-rated VAT or withholding tax on services, so a bill or invoice can pick it instead of having the VAT keyed in. A code holds no rate: Plutus looks the rate up in the compliance rules for your country on the document's date.",
+        steps: [
+          "Choose **New Tax Code**. Enter a **Code** of 2 to 32 capital letters, digits, hyphens or underscores, such as VAT-STD, and a **Name**.",
+          "Choose the **Kind**: VAT or withholding tax. For VAT, choose the **Treatment**: standard rate, zero-rated, exempt or out of scope. For withholding tax, choose the **Category**; the list comes from the compliance rules.",
+          "Add a **Description (optional)** if you like, and choose **Create Tax Code**. There is no rate to enter.",
+        ],
+        points: [
+          "The list shows each code's kind, what it applies to, its **Current rate** for your country today with where that rate comes from, and the GL accounts it posts to. Zero-rated shows 0%, exempt and out of scope show **No VAT**, and a code the rules give no rate for shows **No sourced rate** with the reason.",
+          "A code's GL accounts are the posting account mappings: input and output VAT for a VAT code, withholding tax payable and receivable for a withholding tax code. A role that isn't mapped shows **Not mapped**.",
+          "Pick a VAT code on a customer invoice or a vendor bill, and a withholding tax code on a vendor bill. Plutus works out the rate for the document's date and your country and keeps the rate, label and amount on the document, so a later rule change doesn't rewrite it. An inactive code, or one with no sourced rate, is refused.",
+          "**Deactivate** asks you to confirm. A deactivated code stays listed, but can't be picked on new documents or reactivated.",
+          "Outside Nigeria, VAT and withholding tax rates aren't approved yet, so codes there show **No sourced rate** and bills and invoices take VAT entered by hand.",
+        ],
+        note: "Only a Super Admin can add or deactivate tax codes. Payroll Managers, Accountants and Auditors can read the list.",
+        shots: [shot("tax-codes", "The Tax Codes page", "VAT and withholding tax codes, each with the rate the rules give today, its source and its GL accounts.")],
+      },
+      {
         id: "invoices",
         title: "Invoice customers and record receipts",
         where: ["Accounts", "Payables & Receivables", "Customers"],
@@ -258,6 +309,7 @@ export const DOC_GUIDES: DocGuide[] = [
         steps: [
           "Add the customer first: **Customer List**, then **New Customer**, with their name, contact email and phone, Tax ID and address.",
           "Choose **New Customer Invoice**. Pick the customer and enter the issue date, due date, revenue account, amount and a description. To classify the sale, pick an **Income category (optional)** and its revenue account is filled in for you. Leave the invoice number blank for the next one in sequence (INV-0001, INV-0002, …).",
+          "For VAT, pick a **VAT tax code (optional)** and Plutus works it out from the code's rate on the issue date, or leave **Use manual VAT treatment** and choose the VAT yourself. To count the sale in a department's profit and loss account, pick its **Department (optional)**.",
           "Leave **Post to the books now** ticked to record the revenue and the amount receivable straight away. Untick it to keep a draft, and post it later with **Send**.",
           "When the customer pays, choose **Receipts & Balance**. **Amount received** starts at the balance due: change it for a part payment (it can't be more than the balance). Choose the **Deposit account** it was paid into, an active cash or bank account, and choose **Record Receipt**. Record each further payment the same way.",
         ],
@@ -277,8 +329,9 @@ export const DOC_GUIDES: DocGuide[] = [
         roles: BOOKS,
         steps: [
           "Add the vendor first: **Vendor List**, then **New Vendor**, with their Tax ID and address.",
-          "Choose **New Vendor Bill**. Enter the vendor, bill number, bill date, due date, expense account (cost of sales or an overhead), amount and any VAT. To classify the cost, pick an **Expenditure category (optional)** and its expense account is filled in for you.",
-          "Choose the **WHT Category**: None, Goods or Services. Plutus works out the withholding tax.",
+          "Choose **New Vendor Bill**. Enter the vendor, bill number, bill date, due date, expense account (cost of sales or an overhead) and the amount before VAT. To classify the cost, pick an **Expenditure category (optional)** and its expense account is filled in for you. To charge it to a department, pick its **Department (optional)**.",
+          "For VAT, pick a **VAT tax code (optional)** and Plutus works it out from the code's rate on the bill date, or leave **Use manual VAT treatment** and enter the VAT on the supplier's invoice.",
+          "For withholding tax, pick a **Withholding tax code (optional)**, or leave **Use manual WHT category** and choose the **WHT Category**: None, Goods or Services. Plutus works out the withholding tax.",
           "If the bill is for stock you have received, link it to the goods receipt.",
           "Leave **Post to the books now (approve)** ticked to approve it straight away: the expense goes to the profit and loss account and the amount to Accounts Payable until it's paid. Untick it to leave the bill for someone else to **Approve**.",
           "To pay it, choose **Record Payment**. Enter the amount, which can be part of what's outstanding, choose the company bank account under **Pay from bank account** and choose **Record payment**. Pay the rest the same way later.",
@@ -288,6 +341,8 @@ export const DOC_GUIDES: DocGuide[] = [
           "While a bill isn't fully paid, **Record Payment** also lists its payments. To undo one, enter a **Reason for reversal** and choose **Reverse payment** beside it: Plutus posts a reversing journal and the amount is outstanding again.",
           "**Attachments** keeps the vendor's invoice, a receipt or other papers with the bill. Give each an **Attachment title** and upload a PDF, image or Word document of up to 10 MB; **Open file** opens a saved one.",
           "**Void** cancels a draft bill. **Cancel & Reverse** cancels an approved bill, paid or not: Plutus reverses each of its payments first, then the approval journal. The original and reversing entries all stay in the books.",
+          "A bill number can be used once for each vendor; two vendors' bills can carry the same number.",
+          "If **Vendor Bills** has approval steps under **Company Info → Approval Workflows**, whoever entered a bill can't approve or reject it.",
         ],
         note: "Net payable is the amount plus VAT, less withholding tax. **View & Print** shows the bill ready to print, with whether it's in the books yet. Each bill keeps a **History** of what happened to it.",
         shots: [shot("bills", "The Vendors page listing bills", "Under each bill's net payable, what has been paid, what is still due and the VAT. BL-2290 is partly paid.")],
@@ -298,14 +353,22 @@ export const DOC_GUIDES: DocGuide[] = [
         where: ["HR", "Requests & Time", "Expenses"],
         roles: BOOKS,
         intro:
-          "For a cost paid on the spot, with no vendor bill to approve, record a direct expenditure. Plutus posts it straight away: Dr the expense account, Cr cash or the company bank account it was paid from.",
+          "For a cost paid on the spot, with no vendor bill, record a direct expenditure. Someone else approves it first. On the final approval Plutus posts it, dated the payment date: Dr the category's expense account, Cr cash or the company bank account it was paid from.",
         steps: [
-          "Under **Record direct expenditure**, enter a **Category** (your own words, such as Office supplies), the **Payment date**, the **Expense account** and the **Amount**.",
+          "Under **Record direct expenditure**, choose the **Expenditure category**. Its **Mapped expense account** is shown beside it; the cost always goes there.",
+          "Enter the **Payment date** and the **Amount**. To charge the cost to a department, pick its **Department (optional)**.",
           "Under **Paid from**, choose **Cash** or **Company bank account**, and for a bank payment pick the account.",
-          "Fill in **Payee (optional)** and **Reference (optional)** if you have them, and the **Description**, then choose **Record and pay expenditure**.",
+          "Fill in **Payee (optional)** and **Reference (optional)** if you have them, and the **Description**, then choose **Submit expenditure for approval**. Nothing is in the books yet.",
+          "Another user chooses **Approve** or **Reject** beside it under **Recent direct expenditures**. The final approval posts the journal; a rejection posts nothing.",
         ],
-        note: "**Recent direct expenditures** lists what has been recorded. The posting is checked against the lock date like any other journal. Money an employee spent and wants back is an expense claim, not a direct expenditure.",
-        shots: [shot("direct-expenditure", "The Record direct expenditure form, filled in", "A cash payment for office supplies, ready to post, above the recent direct expenditures.")],
+        points: [
+          "Whoever submitted an expenditure can't approve or reject it, even a Super Admin. With no approval steps set up, any other Super Admin, Payroll Manager or Accountant can decide it; **Direct Expenditures** can be given steps of its own under **Company Info → Approval Workflows**.",
+          "Each expenditure shows its status: pending approval, approved or rejected.",
+          "When it's approved, Plutus checks again that the category, its expense account, the account it was paid from and the department are still active, and that the payment date isn't on or before the lock date or in a closed period.",
+          "Only an active expenditure category can be chosen. Set them up under **Categories** on the General Ledger page.",
+        ],
+        note: "Money an employee spent and wants back is an expense claim, not a direct expenditure.",
+        shots: [shot("direct-expenditure", "The Record direct expenditure form, filled in", "A cash payment for office supplies, ready to submit, above recent expenditures waiting for approval or approved.")],
       },
       {
         id: "direct-receipts",
@@ -443,7 +506,7 @@ export const DOC_GUIDES: DocGuide[] = [
         steps: [
           "Import the statement on the **By Bank Account** tab first.",
           "On the **Payroll** tab, choose the **Company bank account** and a **Locked payroll run**.",
-          "Under **Unclassified outgoing transactions**, choose **Mark as payroll** on each line that is a salary payment. Other payments stay in the ordinary bank reconciliation.",
+          "Under **Unclassified outgoing transactions**, choose **Mark as payroll** on each line that is a salary payment. Other payments stay in the ordinary bank reconciliation, and Plutus won't allocate them to payslips.",
           "Under **Statement allocation summary**, allocate each payroll line: pick the **Employee / payslip**, enter the **Amount** and choose **Allocate**. One bulk transfer can be spread over many payslips, and a payslip paid in instalments can take several lines; an amount can't be more than is left on either.",
           "Where the bank's description carries an employee's number or full name, **Suggested employee matches** lists the likely payslips, with the evidence and whether the amount matches exactly. Choose **Confirm suggestion** to allocate one; nothing is allocated until you do.",
         ],
@@ -464,7 +527,7 @@ export const DOC_GUIDES: DocGuide[] = [
         intro: "Both statements are computed live from the general ledger, so they always match it.",
         steps: [
           "For the profit and loss account, choose the **From** and **To** dates. It shows sales less cost of sales as gross profit, adds other income, then deducts overheads to arrive at net profit or loss.",
-          "To see one department, choose it under **Department**; **All departments** shows the whole company. A department's statement counts only ledger lines allocated to it, such as payroll for its staff. Postings without a department, such as invoices, bills and depreciation, are left out.",
+          "To see one department, choose it under **Department**; **All departments** shows the whole company. A department's statement counts only ledger lines allocated to it: payroll for its staff, and the sales on invoices, the costs on bills and the direct expenditure given that department. Postings without a department, such as depreciation, are left out.",
           "For the balance sheet (under **Balance Sheet**), choose the **As at** date. It runs top to bottom: fixed assets, current assets, less current liabilities, net assets, then capital and reserves.",
           "Choose **PDF** to download either statement, or **Email** to send it. A department's profit and loss account downloads and sends for that department.",
         ],
@@ -523,7 +586,7 @@ export const DOC_GUIDES: DocGuide[] = [
         points: [
           "The checks: a manual journal approved by the person who submitted it; a vendor bill entered and approved, or approved and paid, by the same person; an expense claim or loan approved by the employee it belongs to, or approved and then reimbursed or disbursed by the same person; a pay run prepared and locked, or locked and marked paid, by the same person; a bank reconciliation started and closed by the same person; and a contractor invoice entered and paid by the same person.",
           "**Checks run** shows where each check finds who took each step, the transaction's own records or the audit log, and how many it found.",
-          "**What this report can't see** lists its blind spots, so an empty report isn't over-read. Steps read from the audit log are only seen since audit logging began. Steps run by a scheduled job record no login. Direct expenditures are entered and paid in one step, so there is nothing to compare. Customer invoices and receipts, fixed assets, inventory documents and HR requests such as leave aren't covered.",
+          "**What this report can't see** lists its blind spots, so an empty report isn't over-read. Steps read from the audit log are only seen since audit logging began. Steps run by a scheduled job record no login. Direct expenditures aren't checked: Plutus refuses to let whoever submitted one approve it, and those recorded before approval was required were posted in one step, with no approver to compare. Customer invoices and receipts, fixed assets, inventory documents and HR requests such as leave aren't covered.",
         ],
         shots: [shot("segregation-of-duties", "The Segregation of Duties report", "Two findings: a bill entered and approved by one person, and a pay run prepared and locked by one person.")],
       },
@@ -543,7 +606,7 @@ export const DOC_GUIDES: DocGuide[] = [
           "While a year is closed, none of its periods can be reopened. **Reopen fiscal year** asks for a reason and reverses the closing journal, and the periods stay closed: to post an adjustment, reopen its period, then close that period and the year again.",
           "Only a Super Admin or an Accountant can set up, close or reopen periods and years; the other accounting roles see them read-only.",
         ],
-        note: "Only a Super Admin or an Accountant can change the lock date. On the same page, **Statutory remittances** decides whether marking a statutory liability as remitted also posts the payment, and **Posting account mappings** chooses the accounts postings go to.",
+        note: "Only a Super Admin or an Accountant can change the lock date. On the same page, **Statutory remittances** decides whether marking a statutory liability as remitted also posts the payment, **Posting account mappings** chooses the accounts postings go to, and **Account numbering** sets each category's number range.",
         shots: [
           shot("accounting-settings", "The Accounting Settings page", "The lock date, then the 2026 accounting periods with January to September closed."),
           shot("year-end-close", "The Year-end close card", "Fiscal year 2026 can't be closed yet: three of its periods are still open."),
@@ -799,7 +862,7 @@ export const DOC_GUIDES: DocGuide[] = [
         intro:
           "A posted run has a **Payroll disbursement** panel that tracks each employee's net pay against what the bank confirms. It records outcomes only; it never sends money.",
         steps: [
-          "Open the posted run. The panel counts **Employees**, **Settled**, **Failed** and **Awaiting outcome**, and lists each employee with their net pay.",
+          "Open the posted run. The panel counts **Employees**, **Settled**, **Failed** and **Awaiting outcome**, and totals the **Expected net pay** and how much of it is **Settled**, **Failed** and **Outstanding**: failed or still awaiting an outcome. Below, it lists each employee with their net pay.",
           "Choose **Record outcome** beside an employee, add the bank's reference and a note if you have them, then choose **Settled** or **Failed**.",
           "When a failed payment is sent again, choose **Record retry** and record how it went. To correct a settled one, choose **Add correction**.",
         ],
@@ -941,11 +1004,18 @@ export const DOC_GUIDES: DocGuide[] = [
           "Under **Identity & Employment**, enter the employee number, full name, marital status, phone and residential address, state or region of residence, employment type and date of joining. Add their job title, manager and work location (add locations under **Branches** first).",
           "Under **Pay Components**, choose the pay frequency, then enter the basic, housing and transport pay and any other earnings for one pay period: for someone paid monthly, their monthly amounts.",
           "Under **Statutory & Compliance**, enter their tax ID, and the annual rent they pay for rent relief (it isn't an allowance). In Nigeria, add their pension fund administrator, RSA PIN and NHF number, and pension rates if your scheme pays more than the 8% and 10% minimums. Elsewhere, record their **Family shares (in halves)** and **Expatriate status** if your country's rules use them.",
-          "Choose **Create Employee**. To add many people at once, choose **Bulk Import** and paste CSV text into **CSV Content**: include a header row using the New Employee form's field names and one row per employee. A bad row is skipped and reported; it does not stop valid rows from importing.",
+          "Choose **Create Employee**.",
+          "To add many people at once, choose **Bulk Import**. Choose **Choose files** or drop CSV or TSV files on the drop area, or paste rows copied from a spreadsheet into **Paste CSV data**, then choose **Import selected**.",
+        ],
+        points: [
+          "The first row of a file holds the column names, in any order. Every new employee needs employee_number, full_name, state_of_residence, employment_type, date_of_joining, and basic_minor, housing_minor and transport_minor: pay per period in minor units, so ₦300,000 is 30000000.",
+          "**Optional columns** lists the rest, from email and TIN to pay frequency and department. Leave a cell blank, or the column out, when you don't have the value, and fill it in on the record later. **Download template** gives a file to start from.",
+          "Each file is imported on its own and reported as imported, partial or failed, with each row that failed and why. A bad row doesn't stop the rest of its file, and a failed file doesn't stop the others. Save an Excel workbook as CSV first.",
         ],
         shots: [
           shot("employee-new", "The New Employee form", "Every field feeds TIN checks, PAYE, pension and NHF."),
           shot("employees", "The Employees directory", "Department, state, type, TIN status and pay per period for each employee."),
+          shot("employee-import", "The Import Employees window", "The columns every new employee needs, the drop area for CSV or TSV files, and a box for pasted rows."),
         ],
       },
       {
@@ -985,6 +1055,7 @@ export const DOC_GUIDES: DocGuide[] = [
           "Requests appear here as **Pending**. Choose **Approve** or **Reject**.",
           "Choose **History** to see every decision on a request.",
         ],
+        note: "Nobody approves or rejects their own request, except a Super Admin. When the person who would decide a request made it themselves, a Super Admin decides it instead. The same holds for expense claims, loans, benefit applications, overtime and leave encashment.",
         shots: [shot("leave", "The Leave & Attendance page", "Pending requests with Approve and Reject; approved ones keep their history.")],
       },
       {
@@ -996,7 +1067,7 @@ export const DOC_GUIDES: DocGuide[] = [
           "Employees claim back money they spent for the company. Once expenditure categories are set up in accounting, each claim is filed under one, and its cost goes to that category's expense account.",
         steps: [
           "The employee fills in **Submit an Expense Claim** in **My Workspace**, or the claim form on the **Expenses** page: the **Category**, a description, the amount, the expense date and, if they have one, a **Receipt URL (optional)**.",
-          "The claim waits as pending. A Super Admin, Payroll Manager or Accountant chooses **Approve** or **Reject**. Approving posts it on the expense date: Dr the category's expense account, Cr the amount owed to employees.",
+          "The claim waits as pending. A Super Admin, Payroll Manager or Accountant chooses **Approve** or **Reject**. Nobody decides their own claim except a Super Admin, who also decides a claim made by its usual approver. Approving posts it on the expense date: Dr the category's expense account, Cr the amount owed to employees.",
           "When the money has gone out to the employee, choose **Reimburse**. Plutus posts the payment, dated today: Dr the amount owed to employees, Cr cash.",
         ],
         points: [
