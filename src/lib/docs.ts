@@ -1137,7 +1137,7 @@ export const DOC_GUIDES: DocGuide[] = [
     title: "Plutus Desktop",
     summary: "Install the offline edition on Windows, macOS or Linux, start it and update it.",
     description:
-      "How to install Plutus Desktop on Windows, macOS or Linux, what happens on first start, how updates install, and where your data is kept.",
+      "How to install Plutus Desktop on Windows, macOS or Linux, what happens on first start, how updates install, where your data is kept, and what build 68 includes.",
     sections: [
       {
         id: "install",
@@ -1168,7 +1168,19 @@ export const DOC_GUIDES: DocGuide[] = [
           "Before an update or when making a backup, close Plutus completely and copy the entire user-data folder to secure storage. Do not copy only the PostgreSQL folder: the object-storage directory and local secrets are needed too.",
           "To update, download the newer installer from the official GitHub Releases page and run it. The installer replaces the application files while retaining the separate user-data folder. On Windows, the installer stops Plutus processes before replacing files.",
           "The installers are currently unsigned. Windows SmartScreen and macOS Gatekeeper may therefore show an unfamiliar-developer warning. Verify that the installer came from the official Plutus Technologies release before deciding whether to open it.",
-          "The latest published release checked for this guide is 0.1.0-build.60, published 18 November 2026. Check the Releases page for newer builds and their included changes rather than relying on an older build number.",
+          "The latest published release checked for this guide is 0.1.0-build.68, published 17 December 2026. Check the Releases page for newer builds and what they change.",
+        ],
+      },
+      {
+        id: "this-build",
+        title: "What build 68 includes",
+        intro:
+          "Build 68 has the same screens, features and permissions as Plutus Cloud on 17 December 2026, so the other guides apply to Desktop as written. Compared with build 60, it adds:",
+        points: [
+          "Accounting: the year-end close, direct receipts, journal reversal, the trial balance as at a date, profit and loss by department, audit trail filters and the segregation of duties report.",
+          "Also in accounting: account-number ranges, the Tax Codes page, tax codes and departments on invoices and bills, bill numbers that only need to be unique per vendor, and direct expenditure that someone other than the person who entered it must approve before it posts.",
+          "Payroll and people: payment totals on a pay run, expense claims under expenditure categories with policy limits, the employee import window, the new accounting permissions, and the rule that nobody but a Super Admin decides their own request.",
+          "A fix: employer lines in a payslip breakdown read \"NSSF (employer)\", not \"NSSF (employer) (employer)\".",
         ],
       },
       {
