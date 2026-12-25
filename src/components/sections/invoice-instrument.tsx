@@ -49,7 +49,7 @@ export function InvoiceInstrument() {
   return (
     <div
       aria-label="Live invoice posting"
-      className="rise overflow-hidden rounded-card border border-line-strong bg-surface [animation-delay:.2s]"
+      className="overflow-hidden rounded-card border border-line-strong bg-surface"
     >
       <div className="flex items-center justify-between gap-3 border-b border-line bg-sunk px-5 py-3.5">
         <span className="text-[11px] font-extrabold uppercase tracking-[.14em] text-ink-soft">
@@ -146,16 +146,16 @@ export function InvoiceInstrument() {
       </div>
 
       <div className="grid grid-cols-2">
-        <div className="grid gap-0.5 px-5 py-4">
+        <div className="grid gap-0.5 px-4 py-4 sm:px-5">
           <small className="text-[11px] font-extrabold uppercase tracking-[.1em] text-ink-soft">Total debits</small>
-          <strong className="font-display text-[34px] font-semibold leading-tight tabular-nums">{formatNaira(p.debits)}</strong>
+          <strong className="font-display text-[26px] sm:text-[34px] font-semibold leading-tight tabular-nums">{formatNaira(p.debits)}</strong>
         </div>
-        <div className="grid gap-0.5 border-l border-line px-5 py-4">
-          <small className="flex items-center justify-between gap-2 text-[11px] font-extrabold uppercase tracking-[.1em] text-ink-soft">
+        <div className="grid gap-0.5 border-l border-line px-4 py-4 sm:px-5">
+          <small className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[11px] font-extrabold uppercase tracking-[.1em] text-ink-soft">
             Total credits
             <Pill tone={balanced ? "good" : "bad"}>{balanced ? "Balanced" : "Unbalanced"}</Pill>
           </small>
-          <strong className="font-display text-[34px] font-semibold leading-tight text-gold-text tabular-nums">
+          <strong className="font-display text-[26px] sm:text-[34px] font-semibold leading-tight text-gold-text tabular-nums">
             {formatNaira(p.credits)}
           </strong>
         </div>

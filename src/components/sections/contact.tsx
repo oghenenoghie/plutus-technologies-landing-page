@@ -19,11 +19,11 @@ export function Contact() {
         <div className="grid content-start gap-5">
           <p className="eyebrow">Book a demo</p>
           <h2 className="h2" id="contact-title">
-            See your own books run through the engine.
+            See Plutus run on your own business.
           </h2>
           <p className="lede">
-            Send us your turnover, how many companies you keep books for and whether you need Cloud or Desktop.
-            We&apos;ll walk you through a month-end close built on your chart of accounts.
+            Tell us how many people you pay, whether you hold stock, how many companies you keep books for and whether you
+            need Cloud or Desktop. We&apos;ll walk you through the parts you would use.
           </p>
           <div className="mt-8 grid border-t border-deep-line sm:grid-cols-2">
             {CONTACT.offices.map((o, i) => (
