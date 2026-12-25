@@ -1,6 +1,6 @@
 # Plutus Technologies — marketing site
 
-Public site for plutusng.com, which sells the Plutus accounting platform (double-entry books with VAT, WHT, CIT and the development levy, plus payroll as a module) in **Cloud** and **Desktop** editions.
+Public site for plutusng.com, which sells Plutus, one system for accounting, tax, payroll, HR, inventory and analytics on a double-entry ledger, in **Cloud** and **Desktop** editions.
 Next.js App Router, Tailwind CSS v4 and shadcn/ui conventions, using the letterhead brand (black, gold, serif wordmark).
 
 ```bash
@@ -17,9 +17,9 @@ npm run build
 - `src/lib/compliance/`: rule set `NG-2026.1` and the invoice posting (VAT, WHT, balanced journals) used by the hero instrument. This stands in for `packages/compliance` until the site can import the engine's rule set directly.
 - `src/lib/site.ts`: contact details, navigation and the `LINKS` for the Cloud app and Desktop download
 - `src/app/`: one route per page. `/` (home), `/features`, `/accounting`, `/inventory`, `/analytics`, `/payroll`, `/countries`, `/editions`, `/pricing` and `/contact`, each with its own `generateMetadata()`, plus `sitemap.ts`. The utility bar, header and footer live in `layout.tsx`.
-- `src/lib/site.ts`: `FEATURE_PAGES` drives the home page cards, the footer and the sitemap; `NAV` is the header menu.
+- `src/lib/site.ts`: `FEATURE_PAGES` drives the cards on `/features`, the footer and the sitemap; `NAV` is the header menu.
 - `src/lib/countries.ts`: the country catalogue, mirroring `plutus-hr-system` `app/compliance/multicountry.py` and `docs/countries/README.md`. Payroll is active in all six: Nigeria on its own rule versions, the other five on owner-approved engine rule sets with Tax Settings. Their VAT and withholding tax aren't approved.
-- `src/components/sections/`: one file per section, shared across pages. Only the invoice instrument, role tabs, mobile nav and copy buttons are client components.
+- `src/components/sections/`: one file per section, shared across pages. The home page has one section per product area (`home-areas.tsx`). The hero (`ledger-instrument.tsx`) shows the journals in `src/lib/ledger-events.ts`, whose accounts follow `plutus-hr-system`; `npm test` checks that each one balances. It is the only place that uses Motion. Only the ledger and invoice instruments, role tabs, mobile nav and copy buttons are client components.
 - `/docs`: the product documentation. `src/lib/docs.ts` holds every guide (steps, menu paths, roles, screenshots); `src/app/docs/` renders the index and one page per guide (`/docs/getting-started`, `/accounting`, `/inventory`, `/payroll`, `/people`, `/analytics`, `/desktop`). Screenshots are WebP files in `public/docs/screens`, taken from a local Cloud app filled with a fictional company. `scripts/docs-screens/` re-creates them; `npm test` checks each one exists at the size `docs.ts` declares. `/docs/tax-rules` shows every country's payroll rules (bands, contributions and levies, Tax Settings, sources) from `src/data/country-rules.json`, which `scripts/country-rules/export.py` writes from a `plutus-hr-system` checkout: re-run it whenever the app's rules change. Nothing in it is typed by hand.
 
 ## Before launch

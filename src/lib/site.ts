@@ -38,7 +38,7 @@ export const SITE = {
   name: "Plutus Technologies",
   url: "https://www.plutusng.com",
   description:
-    "The compliance-native accounting platform for Nigeria and Africa. Double-entry books with VAT, withholding tax, company income tax and the development levy from a versioned rule set, in Cloud and Desktop editions.",
+    "Accounting, payroll, HR, inventory and tax in one system for businesses in Nigeria and Africa. Every transaction posts to one double-entry ledger, in Cloud and offline Desktop editions.",
 } as const;
 
 export const CONTACT = {
@@ -61,7 +61,7 @@ export const CONTACT = {
   ],
 } as const;
 
-/** One page per product area. Drives the home page cards, the footer and the sitemap. */
+/** One page per product area. Drives the cards on /features, the footer and the sitemap. */
 export const FEATURE_PAGES = [
   {
     href: "/accounting",
