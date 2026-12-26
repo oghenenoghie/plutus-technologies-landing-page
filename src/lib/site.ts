@@ -18,10 +18,10 @@ export const CLOUD_CTA = CLOUD_APP_URL ? "Open Plutus Cloud" : "Request Cloud ac
  * change here as long as the file names (electron-builder.yml `artifactName`) stay the same.
  */
 /**
- * On since desktop_plutus_hr-frontend published its first release (desktop-v0.1.0-build.18) with the
- * installers below. Set to false to grey out the Windows/macOS/Linux buttons if the release is pulled.
+ * Off since 25 December 2026, by owner decision. Set to true to turn every desktop download button
+ * back on: the header, the mobile menu, the home page hero and the Windows/macOS/Linux installers.
  */
-export const DESKTOP_DOWNLOADS_ENABLED = true;
+export const DESKTOP_DOWNLOADS_ENABLED = false;
 
 export const LINKS = {
   cloud: CLOUD_APP_URL ?? "/contact",

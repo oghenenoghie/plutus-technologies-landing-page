@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Icon } from "@/components/icons";
 import { ButtonLink } from "@/components/ui/button";
-import { LINKS, NAV } from "@/lib/site";
+import { DESKTOP_DOWNLOADS_ENABLED, LINKS, NAV } from "@/lib/site";
 
 export function MobileNav() {
   const [open, setOpen] = useState(false);
@@ -42,7 +42,7 @@ export function MobileNav() {
             </a>
           ))}
           <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
-            <ButtonLink variant="line" href={LINKS.download}>
+            <ButtonLink variant="line" href={LINKS.download} disabled={!DESKTOP_DOWNLOADS_ENABLED}>
               <Icon name="down" />
               Download
             </ButtonLink>

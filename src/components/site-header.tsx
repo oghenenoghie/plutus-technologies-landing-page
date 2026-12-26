@@ -2,7 +2,7 @@ import { Icon } from "@/components/icons";
 import { Logo } from "@/components/logo";
 import { MobileNav } from "@/components/mobile-nav";
 import { ButtonLink } from "@/components/ui/button";
-import { LINKS, NAV } from "@/lib/site";
+import { DESKTOP_DOWNLOADS_ENABLED, LINKS, NAV } from "@/lib/site";
 
 export function SiteHeader() {
   return (
@@ -21,7 +21,7 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="hidden gap-2.5 nav:flex">
-          <ButtonLink variant="line" href={LINKS.download}>
+          <ButtonLink variant="line" href={LINKS.download} disabled={!DESKTOP_DOWNLOADS_ENABLED}>
             <Icon name="down" />
             Download
           </ButtonLink>
