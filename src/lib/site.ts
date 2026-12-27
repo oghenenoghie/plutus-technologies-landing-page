@@ -1,4 +1,4 @@
-const DESKTOP_RELEASE = "https://github.com/oghenenoghie/desktop_plutus_hr-frontend/releases/latest/download";
+const DOWNLOAD = "https://www.aqvessa.org/download";
 
 /**
  * Sign-in page of the Plutus Cloud web app (plutus-hr-system-frontend). It has no public deployment
@@ -13,24 +13,19 @@ export const CLOUD_CTA = CLOUD_APP_URL ? "Open Plutus Cloud" : "Request Cloud ac
 /**
  * cloud: the Cloud app's sign-in page, or the contact page until it is deployed.
  * download: the Cloud & Desktop page, where visitors pick an installer for their OS.
- * desktop: installers attached to the latest public GitHub release of desktop_plutus_hr-frontend.
- * `releases/latest/download/<name>` always resolves to the newest release, so new builds need no
- * change here as long as the file names (electron-builder.yml `artifactName`) stay the same.
+ * desktop: the installers, through AQVESSA's website. It counts each download, refuses an installer
+ * that is turned off in the dashboard, and sends the rest to the latest public GitHub release of
+ * desktop_plutus_hr-frontend. The file names are in AQVESSA's `src/content/installers.ts`.
+ * Whether each button is on comes from `getDownloads()` in `src/lib/downloads.ts`.
  */
-/**
- * Off since 25 December 2026, by owner decision. Set to true to turn every desktop download button
- * back on: the header, the mobile menu, the home page hero and the Windows/macOS/Linux installers.
- */
-export const DESKTOP_DOWNLOADS_ENABLED = false;
-
 export const LINKS = {
   cloud: CLOUD_APP_URL ?? "/contact",
   download: "/editions",
   contact: "/contact",
   desktop: {
-    windows: `${DESKTOP_RELEASE}/Plutus-Technologies-Setup.exe`,
-    mac: `${DESKTOP_RELEASE}/Plutus-Technologies-mac.dmg`,
-    linux: `${DESKTOP_RELEASE}/Plutus-Technologies-linux.AppImage`,
+    windows: `${DOWNLOAD}/plutus-windows`,
+    mac: `${DOWNLOAD}/plutus-mac`,
+    linux: `${DOWNLOAD}/plutus-linux`,
   },
 } as const;
 

@@ -1,6 +1,7 @@
 import { Icon } from "@/components/icons";
 import { ArrowIcon, ButtonLink } from "@/components/ui/button";
-import { CLOUD_CTA, DESKTOP_DOWNLOADS_ENABLED, LINKS } from "@/lib/site";
+import { getDownloads } from "@/lib/downloads";
+import { CLOUD_CTA, LINKS } from "@/lib/site";
 import { LedgerInstrument } from "./ledger-instrument";
 
 /** The areas of the product, each with its own section further down the page. */
@@ -12,7 +13,8 @@ const AREAS = [
   ["#insights", "Analytics"],
 ] as const;
 
-export function Hero() {
+export async function Hero() {
+  const downloads = await getDownloads();
   return (
     <section aria-labelledby="hero-title" className="py-[clamp(48px,7vw,96px)]">
       <div className="wrap grid items-start gap-[clamp(36px,5vw,72px)] lg:grid-cols-[minmax(0,1.08fr)_minmax(0,.92fr)]">
@@ -35,9 +37,9 @@ export function Hero() {
             <ButtonLink variant="line" href={LINKS.cloud}>
               {CLOUD_CTA}
             </ButtonLink>
-            <ButtonLink variant="line" href={LINKS.download} disabled={!DESKTOP_DOWNLOADS_ENABLED}>
+            <ButtonLink variant="line" href={LINKS.download} disabled={!downloads.any}>
               <Icon name="down" />
-              {DESKTOP_DOWNLOADS_ENABLED ? "Download Desktop" : "Desktop downloads unavailable"}
+              {downloads.any ? "Download Desktop" : "Desktop downloads unavailable"}
             </ButtonLink>
           </div>
           <nav aria-label="What Plutus covers" className="rise border-t border-line pt-4 [animation-delay:.24s]">

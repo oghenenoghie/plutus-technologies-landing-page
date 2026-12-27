@@ -2,9 +2,11 @@ import { Icon } from "@/components/icons";
 import { Logo } from "@/components/logo";
 import { MobileNav } from "@/components/mobile-nav";
 import { ButtonLink } from "@/components/ui/button";
-import { DESKTOP_DOWNLOADS_ENABLED, LINKS, NAV } from "@/lib/site";
+import { getDownloads } from "@/lib/downloads";
+import { LINKS, NAV } from "@/lib/site";
 
-export function SiteHeader() {
+export async function SiteHeader() {
+  const downloads = await getDownloads();
   return (
     <header className="sticky top-0 z-50 border-b border-line bg-paper">
       <div className="wrap flex min-h-[76px] items-center gap-6">
@@ -21,13 +23,13 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="hidden gap-2.5 nav:flex">
-          <ButtonLink variant="line" href={LINKS.download} disabled={!DESKTOP_DOWNLOADS_ENABLED}>
+          <ButtonLink variant="line" href={LINKS.download} disabled={!downloads.any}>
             <Icon name="down" />
             Download
           </ButtonLink>
           <ButtonLink href={LINKS.contact}>Book a demo</ButtonLink>
         </div>
-        <MobileNav />
+        <MobileNav downloads={downloads.any} />
       </div>
     </header>
   );

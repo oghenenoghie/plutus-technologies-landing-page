@@ -3,7 +3,8 @@ import { SectionHead, sectionClass } from "@/components/section-head";
 import { ArrowIcon, ButtonLink } from "@/components/ui/button";
 import { Pill } from "@/components/ui/pill";
 import { NG_2026_1 } from "@/lib/compliance/ng-2026-1";
-import { CLOUD_CTA, DESKTOP_DOWNLOADS_ENABLED, LINKS } from "@/lib/site";
+import { type Downloads, getDownloads } from "@/lib/downloads";
+import { CLOUD_CTA, LINKS } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 export function EditionIcon({ name, className }: { name: IconName; className?: string }) {
@@ -14,7 +15,7 @@ export function EditionIcon({ name, className }: { name: IconName; className?: s
   );
 }
 
-const EDITIONS = [
+const editions = (downloads: Downloads) => [
   {
     name: "Cloud",
     icon: "cloud" as const,
@@ -50,15 +51,15 @@ const EDITIONS = [
     ],
     primary: (
       <>
-        <ButtonLink href={LINKS.desktop.windows} disabled={!DESKTOP_DOWNLOADS_ENABLED}>
+        <ButtonLink href={LINKS.desktop.windows} disabled={!downloads.windows}>
           <Icon name="down" />
           Windows
         </ButtonLink>
-        <ButtonLink variant="line" href={LINKS.desktop.mac} disabled={!DESKTOP_DOWNLOADS_ENABLED}>
+        <ButtonLink variant="line" href={LINKS.desktop.mac} disabled={!downloads.mac}>
           <Icon name="down" />
           macOS
         </ButtonLink>
-        <ButtonLink variant="line" href={LINKS.desktop.linux} disabled={!DESKTOP_DOWNLOADS_ENABLED}>
+        <ButtonLink variant="line" href={LINKS.desktop.linux} disabled={!downloads.linux}>
           <Icon name="down" />
           Linux
         </ButtonLink>
@@ -72,7 +73,8 @@ const EDITIONS = [
   },
 ];
 
-export function Editions() {
+export async function Editions() {
+  const downloads = await getDownloads();
   return (
     <section id="editions" aria-labelledby="editions-title" className={cn(sectionClass, "bg-sunk")}>
       <div className="wrap">
@@ -81,7 +83,7 @@ export function Editions() {
           how your office connects.
         </SectionHead>
         <div className="grid overflow-hidden rounded-card border border-line-strong bg-surface md:grid-cols-2">
-          {EDITIONS.map((e, i) => (
+          {editions(downloads).map((e, i) => (
             <article
               key={e.name}
               className={cn(
