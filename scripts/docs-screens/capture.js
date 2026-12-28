@@ -70,6 +70,25 @@ const SHOTS = [
       return { x: 0, y: 0, width: 1440, height: Math.ceil(box.y + box.height + 24) };
     },
   }],
+  // The sidebar down to icons, with one section's menu open beside it.
+  ["sidebar-collapsed", "/payroll", {
+    act: async (p) => {
+      await button(p, "Collapse sidebar").click();
+      await p.waitForTimeout(600);
+      await mark(button(p, "Expand sidebar"));
+      await p.getByRole("button", { name: /^Accounts: Financial Information/ }).click();
+      await p.waitForTimeout(500);
+    },
+  }],
+  ["account-menu", "/dashboard", {
+    act: async (p) => {
+      await p.getByRole("button", { name: /^Account menu for/ }).click();
+      await p.waitForTimeout(500);
+      await mark(p.getByRole("menuitem", { name: "Contact us", exact: true }));
+    },
+    clip: () => ({ x: 0, y: 0, width: 1440, height: 560 }),
+  }],
+  ["contact", "/contact", { act: (p) => mark(button(p, "Copy info@plutusng.com")) }],
   ["setup", "/setup"],
   ["permissions", "/permissions", { act: async (p) => { await pickSecond(p, 2); await mark(button(p, "New User")); } }],
   ["security", "/security", { act: (p) => mark(button(p, "Enable MFA")) }],
@@ -184,7 +203,10 @@ const SHOTS = [
     },
   }],
   ["inventory-settings", "/inventory/settings"],
-  ["inventory", "/inventory"],
+  // Icons only, so the stock value fits on one line. The home page crops this one.
+  ["inventory", "/inventory", {
+    act: async (p) => { await button(p, "Collapse sidebar").click(); await p.waitForTimeout(600); },
+  }],
   ["inventory-items", "/inventory/items", { act: (p) => mark(button(p, "New Item")) }],
   ["inventory-po-new", "/inventory/purchase-orders/new", { act: (p) => p.locator("#po-item-0").waitFor() }],
   ["inventory-po", `/inventory/purchase-orders/${state.po_open}`, { act: (p) => mark(p.getByRole("link", { name: "Receive goods", exact: true })) }],
@@ -193,6 +215,13 @@ const SHOTS = [
   ["inventory-movements", "/inventory/movements"],
   ["inventory-reports", "/inventory/reports"],
   ["employees", "/employees", { act: (p) => mark(button(p, "New Employee")) }],
+  ["employee-columns", "/employees", {
+    act: async (p) => {
+      await mark(button(p, "Export CSV"));
+      await button(p, "Columns").click(); // open menus hide the rest of the page from role queries
+      await p.waitForTimeout(500);
+    },
+  }],
   ["employee-new", "/employees/new"],
   ["employee-import", "/employees", {
     act: async (p) => {
@@ -255,6 +284,7 @@ const SHOTS = [
   fs.mkdirSync(outDir, { recursive: true });
   // Date inputs follow the browser process's locale: dd/mm/yyyy needs en_GB here, not just the context's locale.
   const browser = await chromium.launch({
+    executablePath: process.env.CHROME_PATH, // unset: Playwright's own Chromium
     args: ["--lang=en-GB"],
     env: { ...process.env, LANG: "en_GB.UTF-8", LANGUAGE: "en_GB", LC_ALL: "en_GB.UTF-8" },
   });
@@ -286,6 +316,11 @@ const SHOTS = [
     if (o.as && !contexts[o.as]) continue;
     const page = await (o.anon ? anon : contexts[o.as ?? "ng"]).newPage();
     try {
+      // The app remembers a collapsed sidebar and every section opened: start each shot from the default menu.
+      await page.addInitScript(() => {
+        localStorage.removeItem("plutus.sidebar.sections");
+        localStorage.removeItem("plutus.sidebar.collapsed");
+      });
       await page.goto(BASE + route, { waitUntil: "networkidle", timeout: 45000 });
       await page.waitForTimeout(1200);
       if (o.act) await o.act(page);

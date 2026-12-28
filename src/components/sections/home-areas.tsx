@@ -67,7 +67,7 @@ export function PayrollArea() {
         <div className="grid items-center gap-[clamp(36px,6vw,88px)] lg:grid-cols-[minmax(0,.8fr)_minmax(0,1fr)]">
           <ProductShot
             name="payroll-derivation"
-            size={[1078, 1374]}
+            size={[1062, 1406]}
             alt="A Plutus payslip: gross pay of ₦1,200,000, pension, NHF and PAYE worked out band by band, and net pay of ₦896,580."
             caption="A payslip in Plutus, with the PAYE shown band by band."
             sizes="(min-width: 1024px) 480px, 92vw"
@@ -162,7 +162,7 @@ export function HrArea() {
         <div className="mt-[clamp(36px,5vw,64px)] grid items-center gap-[clamp(32px,5vw,72px)] lg:grid-cols-[minmax(0,.8fr)_minmax(0,1fr)]">
           <ProductShot
             name="org-chart"
-            crop={[326, 236, 500, 515]}
+            crop={[345, 262, 500, 490]}
             alt="The Plutus org chart, showing a managing director, the finance, HR and operations managers, and their teams."
             caption="The org chart, drawn from each employee's manager."
             sizes="(min-width: 1024px) 1540px, 300vw"
@@ -216,9 +216,9 @@ export function InventoryArea() {
           <ProductShot
             deep
             name="inventory"
-            crop={[300, 205, 1284, 680]}
+            crop={[102, 236, 1480, 718]}
             alt="The Plutus inventory overview, with a stock value of ₦9,378,000 at weighted-average cost."
-            phoneCrop={[310, 215, 424, 320]}
+            phoneCrop={[108, 242, 494, 330]}
             caption="The inventory overview."
             sizes="(min-width: 1024px) 840px, 125vw"
           />
@@ -277,9 +277,9 @@ export function AnalyticsArea() {
         </div>
         <ProductShot
           name="analytics-payroll"
-          crop={[300, 425, 1284, 575]}
+          crop={[320, 466, 1262, 534]}
           alt="Plutus payroll analytics: total payroll cost, gross pay, net pay and employer contributions, above charts of payroll cost by month."
-          phoneCrop={[310, 430, 633, 570]}
+          phoneCrop={[326, 470, 630, 530]}
           caption="Payroll analytics, one of the ten dashboards."
           sizes="(min-width: 1200px) 1400px, 125vw"
         />
