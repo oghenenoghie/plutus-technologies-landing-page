@@ -14,9 +14,13 @@
  * merged from 5 to 11 December: the finer accounting permissions, account-number ranges and account editing, tax codes and
  * their use on bills and invoices, departments on bills, invoices and direct expenditure, category codes and who maintains
  * categories, approval of direct expenditure, the self-approval rules, payroll-line allocation, the disbursement totals and
- * the employee import centre. Screenshots are in public/docs/screens; they are retained reference captures from
- * local Cloud-app builds with fictional organisations and sample figures, not a claim that every screen
- * has been recaptured against that commit. Refresh screenshots whenever the corresponding app screen changes.
+ * the employee import centre.
+ * On 28 December 2026 they were rechecked against plutus-hr-system-frontend main at
+ * 67aba50 and plutus-hr-system main at 03bf358, for the redesign of 27 December (sidebar, account menu, breadcrumbs,
+ * sortable and paged lists, the Employees columns and CSV export, the Contact us page) and Desktop build 70. Every menu path
+ * and label was compared with the app's source.
+ * Screenshots are in public/docs/screens, all retaken that day from a local build of those two commits with fictional
+ * organisations and sample figures. Refresh them whenever the corresponding app screen changes.
  * The control a step points at is outlined in gold.
  *
  * In step and point text, **double asterisks** mark a label exactly as it appears in the app.
@@ -79,11 +83,12 @@ export interface DocGuide {
 
 // Pixel sizes of the WebP files. Everything else is 1600×1000.
 const SIZES: Record<string, [number, number]> = {
-  dashboard: [1600, 952],
-  "payroll-derivation": [1078, 1374],
-  "payroll-derivation-ke": [1078, 970],
+  dashboard: [1600, 972],
+  "account-menu": [1600, 622],
+  "payroll-derivation": [1062, 1406],
+  "payroll-derivation-ke": [1062, 990],
   "payment-outcomes": [1600, 1444],
-  "direct-expenditure": [1600, 1049],
+  "direct-expenditure": [1600, 1092],
 };
 
 function shot(name: string, alt: string, caption: string): DocShot {
@@ -122,21 +127,22 @@ export const DOC_GUIDES: DocGuide[] = [
           "Enter your password and choose **Sign in**.",
           "If you have turned on two-step sign-in, enter the 6-digit code from your authenticator app and choose **Verify code**.",
         ],
-        note: "If your email belongs to more than one organisation, choose **Belong to multiple organisations?** and enter the organisation ID.",
+        note: "If your email belongs to more than one organisation, choose **Belong to multiple organisations?** and enter the organisation ID. If you can't sign in, **Contact us** at the foot of the page has our phone numbers and email.",
         shots: [shot("login", "The Plutus sign-in page", "One sign-in page for every role.")],
       },
       {
         id: "company-setup",
         title: "Set up your company",
-        where: ["Company Info", "Setup & Onboarding"],
+        where: ["Company Info", "Company Information"],
         roles: ["admin"],
         steps: [
           "Check the **Country** panel shows the right country and currency. It can change only until the organisation has its first pay run or posted journal.",
-          "Under **Statutory registration**, enter your company's tax ID and address, and in Nigeria its RC number. They appear on payslips, statutory filings and generated documents.",
+          "Under **Company details and tax ID**, enter your company's tax ID, its address and its registration number (the RC number in Nigeria). They appear on invoices, payslips, statutory filings and generated documents.",
+          "Under **Onboarding defaults**, set the **Default pay frequency**, and in Nigeria the **Default PFA** (pension fund administrator). New-hire forms start from these; existing employees are never changed.",
           "In Nigeria, choose the states you employ staff in under **States of operation**.",
-          "Under **Onboarding defaults**, set the default pay frequency, and in Nigeria the default pension fund administrator. New-hire forms start from these; existing employees are never changed.",
+          "Choose **Save setup**.",
         ],
-        shots: [shot("setup", "The Setup & Onboarding page", "Country, statutory registration and onboarding defaults on one page.")],
+        shots: [shot("setup", "The Company Information page", "The country, then the company's details and tax ID, with onboarding defaults further down.")],
       },
       {
         id: "users-and-roles",
@@ -176,21 +182,58 @@ export const DOC_GUIDES: DocGuide[] = [
         id: "find-your-way",
         title: "Find your way around",
         where: ["Overview"],
-        intro: "The sidebar groups every screen by area. You only see the screens your role can open.",
+        intro:
+          "The sidebar groups every screen by area. You only see the screens your role can open. Employees using self-service have no sidebar: everything they need is on one page, **My Workspace**.",
         points: [
-          "**Overview**: the dashboard and your notifications.",
+          "**Overview** and **Notifications** are always on show at the top.",
           "**Analytics & Insights**: ten dashboards and custom reports.",
-          "**HR**: workforce, requests and time, and company policies.",
-          "**Accounts**: payroll, payables and receivables, and financial information.",
-          "**Inventory**: stock, operations, stock control and setup.",
-          "**Company Info**: setup, integrations, approval workflows, permissions and security.",
+          "**HR**: **Workforce**, **Requests & Time** and **Company**, which holds policies, learning and performance.",
+          "**Accounts**: **Payroll**, **Payables & Receivables** and **Financial Information**.",
+          "**Inventory**: **Stock**, **Operations**, **Stock Control** and **Setup**.",
+          "**Company Info**: company information, integrations, approval workflows, permissions and security.",
+          "**Contact us**, **Help and guides** (this documentation) and **Sign out** stay at the foot.",
         ],
+        steps: [
+          "Choose a section, such as **Payroll**, to open or close its screens. Plutus remembers which sections you left open, in this browser.",
+          "For more room, choose **Collapse sidebar** beside the Plutus name. The sidebar shrinks to icons: point at one to see its name, and choose a section's icon to open its screens in a menu. **Expand sidebar** brings the names back.",
+          "On a phone or tablet, open the same menu with the menu button at the top left.",
+          "To go straight to a screen, press Ctrl+K (⌘K on a Mac) or choose the search box at the top, and type part of its name. If your role can open the employee list, it finds employees too, by name, number or job title.",
+          "The trail above a page's title shows where it sits in the menu. Inside a record, choose the screen's name in the trail to go back to its list.",
+        ],
+        note: "If a page fails to load, **This page couldn't be shown** appears in its place and the menu keeps working. Choose **Try again**, or open another page.",
         shots: [
           shot(
             "dashboard",
             "The Overview dashboard",
             "Headcount, payroll cost, attendance and pending approvals, above the workforce and department charts.",
           ),
+          shot("sidebar-collapsed", "The sidebar collapsed to icons, with a section's menu open", "Collapsed, the sidebar leaves more room for the page. Each section's icon opens its screens."),
+        ],
+      },
+      {
+        id: "work-with-lists",
+        title: "Sort and page through lists",
+        intro:
+          "Ten lists sort and page the same way: employees, departments, leave, expense claims, loans, pay runs, vendors and their bills, and customers and their invoices.",
+        steps: [
+          "Choose a column heading with arrows beside it to sort by it. Choose it again to reverse the order, and a third time to go back to the original order. Blank values always come last.",
+          "When a list has more than 25 rows, use **Previous page** and **Next page** beneath it, or show 50 or 100 under **Rows per page**.",
+        ],
+        note: "On a phone, employees and pay runs show as cards instead of a table.",
+      },
+      {
+        id: "account-menu",
+        title: "Your account menu and getting help",
+        intro: "Your name at the top right opens your account menu. It shows your role and the organisation you're signed in to.",
+        points: [
+          "**Notifications**, **Sign-in security** and **Company settings** are shortcuts, shown if your role can open those screens.",
+          "**Contact us** has the phone numbers and email of Plutus Technologies, who develop and support Plutus. Choose a number or the email to call or write, or the copy button beside it.",
+          "**Sign out** ends your session.",
+        ],
+        note: "Contact us is open to every role, and from the sign-in page without signing in. In Plutus Desktop it works offline.",
+        shots: [
+          shot("account-menu", "The account menu, open on the Overview page", "Shortcuts for your role, then Contact us and Sign out."),
+          shot("contact", "The Contact Plutus Technologies page", "Our email and phone numbers, each with a button to copy it."),
         ],
       },
     ],
@@ -735,7 +778,7 @@ export const DOC_GUIDES: DocGuide[] = [
         where: ["Inventory", "Stock", "Stock on Hand"],
         roles: [...BOOKS, "auditor"],
         points: [
-          "**Stock on Hand** shows each item by warehouse, flags anything at or below its reorder level, and lists lots by expiry. The **Show** filter starts at **Items in stock**; choose **Include zero balances** to include active tracked items that have no stock balance yet.",
+          "**Stock on Hand** shows each item by warehouse, flags anything at or below its reorder level, and lists lots by expiry. The **Show** filter starts at **All tracked items**, which includes items with no stock; choose **Items in stock only** to leave those out.",
           "**Inventory Reports** has valuation, movements, adjustments and variances, expiring stock, and orders outstanding. Each downloads as CSV or PDF.",
           "The valuation report puts the stock value beside the inventory account in the general ledger, with the difference.",
           "**Inventory Overview** reconciles the stock ledger with the general ledger for stock value and goods received not invoiced.",
@@ -934,7 +977,7 @@ export const DOC_GUIDES: DocGuide[] = [
         where: ["Accounts", "Payroll", "Country Compliance"],
         roles: [...BOOKS, "auditor"],
         intro:
-          "The catalogue lists every country Plutus supports, with its currency, tax authority and status. All six are active for payroll. Your organisation's country is chosen at sign-up, and can change in Setup & Onboarding until the first pay run or posted journal.",
+          "The catalogue lists every country Plutus supports, with its currency, tax authority and status. All six are active for payroll. Your organisation's country is chosen at sign-up, and can change under **Company Information** until the first pay run or posted journal.",
         points: [
           "**Active**: the rules are approved, and payroll runs on them.",
           "**Draft**: the rules are written up with their sources and wait for review.",
@@ -991,7 +1034,7 @@ export const DOC_GUIDES: DocGuide[] = [
   {
     slug: "people",
     title: "People & HR",
-    summary: "Employee records, self-service logins, departments, the org chart, leave and expense claims.",
+    summary: "Employee records and the staff list, self-service logins, departments, the org chart, leave and expense claims.",
     description: "How to add employees, give them self-service access, organise departments, approve leave, and handle expense claims and their policy limits in Plutus.",
     sections: [
       {
@@ -1019,6 +1062,25 @@ export const DOC_GUIDES: DocGuide[] = [
         ],
       },
       {
+        id: "employee-directory",
+        title: "Find employees and export the list",
+        where: ["HR", "Workforce", "Employees"],
+        roles: [...BOOKS, "hr_manager", "manager", "department_manager", "auditor"],
+        steps: [
+          "Use **Search employees** to search by name, staff ID, job title, TIN or state, and **Employment status** to show one status. **Clear filters** resets both.",
+          "Choose **Columns** to show or hide the department, job grade, shift, state, type, TIN and gross pay columns. Shift starts hidden.",
+          "Choose a column heading to sort by it.",
+          "Choose **Export CSV** to download the list, for Excel or another spreadsheet.",
+        ],
+        points: [
+          "The file holds every employee who matches your search and status, on every page, and always the same columns whatever you have hidden.",
+          "Pay and tax numbers are left out on purpose, since a file can be passed on: the TIN column says only Valid or Missing. For pay figures, use the **Payroll Register** under Payroll Reports.",
+          "The cards at the top count all employees, active employees and those with a missing TIN, which would stop a pay run being validated.",
+        ],
+        note: "Managers see and export only the employees they can already open.",
+        shots: [shot("employee-columns", "The Employees list with the Columns menu open", "Choose which columns to show. Export CSV, outlined, downloads the list.")],
+      },
+      {
         id: "employee-records",
         title: "Employee records and logins",
         where: ["HR", "Workforce", "Employees"],
@@ -1026,10 +1088,11 @@ export const DOC_GUIDES: DocGuide[] = [
         steps: [
           "Choose **View** on an employee to open their record. Its tabs are Overview, History, Checklist, Probation and Documents.",
           "A **Super Admin** can choose **Create Login** to give them self-service access. Employees can sign in with their email or the login code on their record.",
-          "Use **Edit Details** for changes and **Offboard** when they leave.",
+          "On the record, use **Edit Details** for changes and **Offboard** when they leave.",
         ],
         points: [
-          "**Mask Salary** on the Employees list hides an employee's pay from their manager. Super Admins and Payroll Managers can toggle this; the action changes to **Unmask Salary** while masking is on.",
+          "The **⋯** button beside **View** on the Employees list holds **Bank Account**, **Mask Salary** and, for an active employee, **Offboard**.",
+          "**Mask Salary** hides an employee's pay from their manager. Super Admins and Payroll Managers can toggle this; the action changes to **Unmask Salary** while masking is on.",
           "**Bank Account** stores the account their net pay goes to.",
           "With a login, employees see their payslips, leave balance and requests, expenses, loans, benefits, attendance and documents.",
         ],
@@ -1137,17 +1200,17 @@ export const DOC_GUIDES: DocGuide[] = [
     title: "Plutus Desktop",
     summary: "Install the offline edition on Windows, macOS or Linux, start it and update it.",
     description:
-      "How to install Plutus Desktop on Windows, macOS or Linux, what happens on first start, how updates install, where your data is kept, and what build 68 includes.",
+      "How to install Plutus Desktop on Windows, macOS or Linux, what happens on first start, how updates install, where your data is kept, and what build 70 includes.",
     sections: [
       {
         id: "install",
         title: "Install",
         steps: [
-          "Download the installer for your computer from the Cloud & Desktop page: Windows (.exe), macOS (.dmg) or Linux (.AppImage).",
+          "On this website's Cloud & Desktop page, choose the installer for your computer: Windows (.exe), macOS (.dmg) or Linux (.AppImage). A greyed-out button means that installer isn't being offered at the moment.",
           "Windows: run the installer. macOS: open the .dmg and drag Plutus Technologies to Applications. Linux: make the AppImage executable and open it.",
           "If Windows SmartScreen or macOS warns about the app the first time, confirm that you want to open it.",
         ],
-        note: "The Linux AppImage uses a bundled runtime and opens on Ubuntu 22.04 and later. Download installers only from the official Plutus Technologies GitHub releases.",
+        note: "The Linux AppImage uses a bundled runtime and opens on Ubuntu 22.04 and later. Download installers only from the Cloud & Desktop page: its buttons go through www.aqvessa.org to the official release on GitHub.",
       },
       {
         id: "first-start",
@@ -1166,28 +1229,30 @@ export const DOC_GUIDES: DocGuide[] = [
           "The desktop edition runs PostgreSQL, the FastAPI backend and the Next.js app locally. They communicate through 127.0.0.1; the desktop services are not exposed to your local network.",
           "Your database, uploaded object files, generated local secrets and diagnostic logs are stored in Electron's user-data folder on this computer. Keep that folder private because it contains application data and credentials.",
           "Before an update or when making a backup, close Plutus completely and copy the entire user-data folder to secure storage. Do not copy only the PostgreSQL folder: the object-storage directory and local secrets are needed too.",
-          "To update, download the newer installer from the official GitHub Releases page and run it. The installer replaces the application files while retaining the separate user-data folder. On Windows, the installer stops Plutus processes before replacing files.",
-          "The installers are currently unsigned. Windows SmartScreen and macOS Gatekeeper may therefore show an unfamiliar-developer warning. Verify that the installer came from the official Plutus Technologies release before deciding whether to open it.",
-          "The latest published release checked for this guide is 0.1.0-build.68, published 17 December 2026. Check the Releases page for newer builds and what they change.",
+          "To update, download the newer installer from the Cloud & Desktop page and run it. The installer replaces the application files while retaining the separate user-data folder. On Windows, the installer stops Plutus processes before replacing files.",
+          "The installers are currently unsigned. Windows SmartScreen and macOS Gatekeeper may therefore show an unfamiliar-developer warning. Check that you downloaded the installer from the Cloud & Desktop page before deciding whether to open it.",
+          "The latest release checked for this guide is 0.1.0-build.70, built from the app as it stood on 27 December 2026. The Cloud & Desktop page always gives you the newest one.",
         ],
       },
       {
         id: "this-build",
-        title: "What build 68 includes",
+        title: "What build 70 includes",
         intro:
-          "Build 68 has the same screens, features and permissions as Plutus Cloud on 17 December 2026, so the other guides apply to Desktop as written. Compared with build 60, it adds:",
+          "Build 70 has the same screens, features and permissions as Plutus Cloud on 28 December 2026, so the other guides apply to Desktop as written. Compared with build 68, it adds:",
         points: [
-          "Accounting: the year-end close, direct receipts, journal reversal, the trial balance as at a date, profit and loss by department, audit trail filters and the segregation of duties report.",
-          "Also in accounting: account-number ranges, the Tax Codes page, tax codes and departments on invoices and bills, bill numbers that only need to be unique per vendor, and direct expenditure that someone other than the person who entered it must approve before it posts.",
-          "Payroll and people: payment totals on a pay run, expense claims under expenditure categories with policy limits, the employee import window, the new accounting permissions, and the rule that nobody but a Super Admin decides their own request.",
-          "A fix: employer lines in a payslip breakdown read \"NSSF (employer)\", not \"NSSF (employer) (employer)\".",
+          "A new look for every screen, with larger, bolder text.",
+          "A sidebar that collapses to icons, an account menu at the top right, and a trail above each page showing where it sits in the menu.",
+          "Sorting and paging on ten lists, and on Employees a choice of columns and a CSV export.",
+          "A Contact us page with our phone numbers and email, which works offline.",
+          "If one page fails to load, the menu and the rest of the app keep working.",
         ],
+        note: "Calculations, permissions and your data are unchanged from build 68.",
       },
       {
         id: "troubleshoot",
         title: "Troubleshoot startup",
         points: [
-          "If the startup window reports an error, use its option to open the diagnostic folder and share the relevant startup.log, backend.log or frontend.log when requesting support.",
+          "If the startup window reports an error, use its option to open the diagnostic folder and share the relevant startup.log, backend.log or frontend.log when requesting support. **Contact us** in the app has our phone numbers and email.",
           "If a service stops unexpectedly after the window opens, the app reports the process and offers to relaunch. On Windows, antivirus software may quarantine an unsigned bundled executable; review the security alert before adding any exclusion.",
           "If Plutus reports that one of its local ports is already in use, close another Plutus process and restart the app. The desktop edition uses local ports 47820, 47821 and 47822.",
         ],
