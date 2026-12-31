@@ -29,21 +29,24 @@ export const LINKS = {
   },
 } as const;
 
+/** The company that builds Plutus. Linked from the footer. */
+export const MAKER = { name: "Aqvessa", url: "https://www.aqvessa.org" } as const;
+
 export const SITE = {
   name: "Plutus Technologies",
-  url: "https://www.plutusng.com",
+  url: "https://www.plutusbiztech.com",
   description:
     "Accounting, payroll, HR, inventory and tax in one system for businesses in Nigeria and Africa. Every transaction posts to one double-entry ledger, in Cloud and offline Desktop editions.",
 } as const;
 
 export const CONTACT = {
-  email: "info@plutusng.com",
+  email: "info@aqvessa.org",
   phones: [
     { label: "Nigeria", display: "+234 708 750 1831", value: "+2347087501831" },
     { label: "Nigeria", display: "+234 707 837 1617", value: "+2347078371617" },
     { label: "United Kingdom", display: "+44 749 474 6783", value: "+447494746783" },
   ],
-  web: { display: "www.plutusng.com", value: "https://www.plutusng.com" },
+  web: { display: "www.plutusbiztech.com", value: "https://www.plutusbiztech.com" },
   offices: [
     {
       name: "Lagos",

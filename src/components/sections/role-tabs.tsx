@@ -27,7 +27,7 @@ const ROLES: Role[] = [
     name: "Super Admin",
     tag: "Full access",
     blurb: "Company setup, permissions, approval workflows and every ledger.",
-    path: "app.plutusng.com/overview",
+    path: "app.plutusbiztech.com/overview",
     title: "Overview",
     sub: "Cash, receivables, stock and tax due at a glance",
     kv: [
@@ -46,7 +46,7 @@ const ROLES: Role[] = [
     id: "accountant",
     name: "Accountant",
     blurb: "Journals, bills, invoices, inventory, reconciliation and returns.",
-    path: "app.plutusng.com/general-ledger",
+    path: "app.plutusbiztech.com/general-ledger",
     title: "Month-end close · March 2026",
     sub: "Reconcile, review and close the period",
     kv: [
@@ -65,7 +65,7 @@ const ROLES: Role[] = [
     id: "payroll",
     name: "Payroll Manager",
     blurb: "Pay runs, statutory remittances, loans and final settlement.",
-    path: "app.plutusng.com/payroll",
+    path: "app.plutusbiztech.com/payroll",
     title: "March 2026 pay run",
     sub: "Review, lock and record payment",
     kv: [
@@ -84,7 +84,7 @@ const ROLES: Role[] = [
     id: "hr",
     name: "HR Manager",
     blurb: "People, leave, attendance and onboarding, with salaries hidden.",
-    path: "app.plutusng.com/employees",
+    path: "app.plutusbiztech.com/employees",
     title: "People · March 2026",
     sub: "Employee records, without pay",
     kv: [
@@ -103,7 +103,7 @@ const ROLES: Role[] = [
     id: "department",
     name: "Department Manager",
     blurb: "Stock requests for their department, plus leave and attendance for their team.",
-    path: "app.plutusng.com/inventory/issues",
+    path: "app.plutusbiztech.com/inventory/issues",
     title: "Stock issues · Production",
     sub: "Requests for this department",
     kv: [
@@ -123,7 +123,7 @@ const ROLES: Role[] = [
     name: "Employee",
     tag: "Self-service",
     blurb: "Their own payslips, leave, claims and training.",
-    path: "app.plutusng.com/me",
+    path: "app.plutusbiztech.com/me",
     title: "My Workspace",
     sub: "Payslips, leave, expenses, loans and benefits in one place",
     kv: [
@@ -143,7 +143,7 @@ const ROLES: Role[] = [
     name: "Auditor",
     tag: "Read-only",
     blurb: "Read-only books, stock and payroll, with every entry traced to its source.",
-    path: "app.plutusng.com/audit-log",
+    path: "app.plutusbiztech.com/audit-log",
     title: "Audit trail · FY2025",
     sub: "Read-only",
     kv: [

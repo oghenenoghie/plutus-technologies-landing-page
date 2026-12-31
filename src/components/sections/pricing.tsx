@@ -59,7 +59,10 @@ export function Pricing() {
             </article>
           ))}
         </div>
-        <p className="mt-[18px] text-[13px] text-ink-soft">Plutus Cloud and Plutus Desktop licensing are quoted with your plan.</p>
+        <p className="mt-[18px] text-[13px] text-ink-soft">
+          Plutus is in early access. We set up each customer directly, and recommend running Plutus alongside your current
+          payroll until the figures agree. Plutus Cloud and Plutus Desktop licensing are quoted with your plan.
+        </p>
       </div>
     </section>
   );

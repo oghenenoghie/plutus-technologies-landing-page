@@ -1,6 +1,6 @@
 # Plutus Technologies — marketing site
 
-Public site for plutusng.com, which sells Plutus, one system for accounting, tax, payroll, HR, inventory and analytics on a double-entry ledger, in **Cloud** and **Desktop** editions.
+Public site for www.plutusbiztech.com, which sells Plutus, one system for accounting, tax, payroll, HR, inventory and analytics on a double-entry ledger, in **Cloud** and **Desktop** editions.
 Next.js App Router, Tailwind CSS v4 and shadcn/ui conventions, using the letterhead brand (black, gold, serif wordmark).
 
 ```bash
@@ -24,7 +24,7 @@ npm run build
 
 ## Before launch
 
-- The new Cloud web app (`plutus-hr-system-frontend`) has no public deployment yet, so the Cloud buttons read "Request Cloud access" and go to the contact page. Once it is live, set `CLOUD_APP_URL` in `src/lib/site.ts` to its sign-in URL (ideally on a custom domain such as `app.plutusng.com`, without Vercel Deployment Protection in front of visitors); the buttons then read "Open Plutus Cloud".
+- The new Cloud web app (`plutus-hr-system-frontend`) has no public deployment yet, so the Cloud buttons read "Request Cloud access" and go to the contact page. Once it is live, set `CLOUD_APP_URL` in `src/lib/site.ts` to its sign-in URL (ideally on a custom domain such as `app.plutusbiztech.com`, without Vercel Deployment Protection in front of visitors); the buttons then read "Open Plutus Cloud".
 - The Desktop download buttons are turned on and off in the AQVESSA dashboard (aqvessa.org/admin, Downloads). `src/lib/downloads.ts` reads the switches from `www.aqvessa.org/api/downloads`, and `LINKS.desktop` points to `www.aqvessa.org/download/plutus-<system>`, which counts the download and sends the visitor to the installer on the latest `desktop_plutus_hr-frontend` release. If AQVESSA's website does not answer, the buttons are greyed out.
 - `LINKS.desktop` serves the latest `desktop_plutus_hr-frontend` release. The latest one checked on 28 December 2026 is `desktop-v0.1.0-build.70`, built from `desktop_plutus_hr-frontend` main `f937179d80079d656ffb4654e239ded42faeaec8`; its `src/` is file for file the same as `plutus-hr-system-frontend` main `67aba50`, so everything in `/docs` applies to it. The Desktop guide's "What build 70 includes" section lists what is new since build 68. Turn the installers off in the AQVESSA dashboard if the release ever has to be pulled.
 - VAT, CIT and the development levy are now in the statutory reference (§8 and §13). The small-company turnover limit is disputed: the Nigeria Tax Act as enacted says ₦50m, the Tax Administration Act and the reform committee say ₦100m. The site uses ₦100m by owner decision; revisit if the NRS rules otherwise.

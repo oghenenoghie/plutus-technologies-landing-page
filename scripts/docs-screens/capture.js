@@ -88,7 +88,7 @@ const SHOTS = [
     },
     clip: () => ({ x: 0, y: 0, width: 1440, height: 560 }),
   }],
-  ["contact", "/contact", { act: (p) => mark(button(p, "Copy info@plutusng.com")) }],
+  ["contact", "/contact", { act: (p) => mark(button(p, "Copy info@aqvessa.org")) }],
   ["setup", "/setup"],
   ["permissions", "/permissions", { act: async (p) => { await pickSecond(p, 2); await mark(button(p, "New User")); } }],
   ["security", "/security", { act: (p) => mark(button(p, "Enable MFA")) }],

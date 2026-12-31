@@ -80,7 +80,7 @@ export async function Editions() {
       <div className="wrap">
         <SectionHead eyebrow="Editions" id="editions-title" title="Two editions, one rule set.">
           Both editions run the same ledger, tax engine and rule set. Choose by where your financial data needs to live and
-          how your office connects.
+          how your office connects. Both are in early access.
         </SectionHead>
         <div className="grid overflow-hidden rounded-card border border-line-strong bg-surface md:grid-cols-2">
           {editions(downloads).map((e, i) => (
