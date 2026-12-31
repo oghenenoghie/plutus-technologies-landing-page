@@ -1,5 +1,5 @@
 import { Logo } from "@/components/logo";
-import { FEATURE_PAGES, SITE } from "@/lib/site";
+import { FEATURE_PAGES, MAKER, SITE } from "@/lib/site";
 
 const LINKS = [
   ["/features", "All features"],
@@ -25,6 +25,13 @@ export function SiteFooter() {
         </div>
         <div className="flex flex-wrap justify-between gap-x-6 gap-y-3 border-t border-deep-line pt-[22px] text-[12.5px]">
           <span>© {new Date().getFullYear()} {SITE.name}. Lagos · Hemel Hempstead.</span>
+          <span>
+            Plutus is built by{" "}
+            <a href={MAKER.url} className="font-semibold text-deep-soft underline underline-offset-2 hover:text-deep-ink">
+              {MAKER.name}
+            </a>
+            .
+          </span>
           <span>Plutus applies statutory rules; it does not provide tax or legal advice.</span>
         </div>
       </div>
